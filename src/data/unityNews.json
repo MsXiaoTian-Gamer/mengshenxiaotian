@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T17:02:03.107216+00:00",
+  "updatedAt": "2026-12-02T22:25:03.247447+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,20 @@
     }
   ],
   "items": [
+    {
+      "title": "How to use Unity Spark: A beginner’s guide",
+      "url": "https://unity.com/blog/how-to-use-unity-spark",
+      "publishedAt": "2026-12-02T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "How a web manager (and his corgi) built a game with Unity Spark",
+      "url": "https://unity.com/blog/how-a-web-manager-built-a-video-game-with-unity-spark",
+      "publishedAt": "2026-12-02T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "Building responsive VR storytelling in Eddie and I",
       "url": "https://unity.com/blog/eddie-and-i-unity-vr-storytelling",
@@ -2110,20 +2124,6 @@
       "title": "A whimsical animation in my game",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xp5z6m/a_whimsical_animation_in_my_game/",
       "publishedAt": "2026-11-06T06:35:19+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Best networking solution for P2P?",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp5qvf/best_networking_solution_for_p2p/",
-      "publishedAt": "2026-11-06T06:20:58+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Correct mouse cursors missing on Linux",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp4i0r/correct_mouse_cursors_missing_on_linux/",
-      "publishedAt": "2026-11-06T05:08:43+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
