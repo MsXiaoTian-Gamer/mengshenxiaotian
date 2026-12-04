@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T22:25:03.247447+00:00",
+  "updatedAt": "2026-12-04T01:45:47.047011+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -23,10 +23,31 @@
       "name": "Game Developer",
       "url": "https://www.gamedeveloper.com/rss.xml",
       "ok": true,
-      "count": 3
+      "count": 2
     }
   ],
   "items": [
+    {
+      "title": "Unity and Google Play launch free game developer training in Nigeria, South Africa, and Kenya",
+      "url": "https://unity.com/blog/google-play-unity-program",
+      "publishedAt": "2026-12-03T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "What happens when AI can test your machine software?",
+      "url": "https://unity.com/blog/ai-plc-testing-unity-digital-twin",
+      "publishedAt": "2026-12-03T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Designing Greak 2: Alliance of the Storms for solo, local, and online co-op",
+      "url": "https://unity.com/blog/greak-2-unity-solo-local-online-co-op",
+      "publishedAt": "2026-12-03T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "How to use Unity Spark: A beginner’s guide",
       "url": "https://unity.com/blog/how-to-use-unity-spark",
@@ -2103,27 +2124,6 @@
       "title": "getting caught by my own trap in my unity heist game...",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xp7ssm/getting_caught_by_my_own_trap_in_my_unity_heist/",
       "publishedAt": "2026-11-06T08:34:22+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "PS1-style vertex snapping makes decals z-fight past about 2 m. Here is why, and the fix that worked",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp75tf/ps1style_vertex_snapping_makes_decals_zfight_past/",
-      "publishedAt": "2026-11-06T07:52:18+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Pickup (Truck) 1 - Game Asset - Unity",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp6gzs/pickup_truck_1_game_asset_unity/",
-      "publishedAt": "2026-11-06T07:06:07+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "A whimsical animation in my game",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp5z6m/a_whimsical_animation_in_my_game/",
-      "publishedAt": "2026-11-06T06:35:19+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
