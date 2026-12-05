@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T01:45:47.047011+00:00",
+  "updatedAt": "2026-12-05T08:48:04.261288+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,20 @@
     }
   ],
   "items": [
+    {
+      "title": "Games made with Unity: November 2026 in review",
+      "url": "https://unity.com/blog/games-made-with-unity-november-2026-releases",
+      "publishedAt": "2026-12-04T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Data is king: What energy & offshore leaders are saying about AI-driven opportunities in real-time 3D simulation",
+      "url": "https://unity.com/blog/unity-u-day-houston-energy-digital-twins-ai",
+      "publishedAt": "2026-12-04T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "Unity and Google Play launch free game developer training in Nigeria, South Africa, and Kenya",
       "url": "https://unity.com/blog/google-play-unity-program",
@@ -2110,20 +2124,6 @@
       "title": "No meshes, just lines that hear the music",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xp8qrq/no_meshes_just_lines_that_hear_the_music/",
       "publishedAt": "2026-11-06T09:37:13+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Crazy Jitter Issues",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp7vxw/crazy_jitter_issues/",
-      "publishedAt": "2026-11-06T08:40:24+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "getting caught by my own trap in my unity heist game...",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp7ssm/getting_caught_by_my_own_trap_in_my_unity_heist/",
-      "publishedAt": "2026-11-06T08:34:22+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
