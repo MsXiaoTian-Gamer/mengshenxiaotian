@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T09:28:21.781809+00:00",
+  "updatedAt": "2026-12-08T11:39:37.186488+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,27 @@
     }
   ],
   "items": [
+    {
+      "title": "Egor Missed His Wife, So He Built Her a Viking Game With Unity Spark",
+      "url": "https://unity.com/blog/egor-viking-game-unity-spark",
+      "publishedAt": "2026-12-08T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "2D vs 3D? What each choice means when you build video games with AI",
+      "url": "https://unity.com/blog/2d-vs-3d-games",
+      "publishedAt": "2026-12-08T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Game audio for beginners: sound effects and music",
+      "url": "https://unity.com/blog/game-audio-for-beginners",
+      "publishedAt": "2026-12-07T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "Games made with Unity: November 2026 in review",
       "url": "https://unity.com/blog/games-made-with-unity-november-2026-releases",
@@ -2103,27 +2124,6 @@
       "title": "Night scenes coming soon to my game",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpeclw/night_scenes_coming_soon_to_my_game/",
       "publishedAt": "2026-11-06T14:36:35+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "MacBook Air M5 for Quest VR dev in Unity: how bad is life without Quest Link?",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpe1dz/macbook_air_m5_for_quest_vr_dev_in_unity_how_bad/",
-      "publishedAt": "2026-11-06T14:23:13+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Been prototyping a property damage simulator. It feels good to just destroy stuff. Am I just frustrated :D",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpds6p/been_prototyping_a_property_damage_simulator_it/",
-      "publishedAt": "2026-11-06T14:12:19+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "No meshes, just lines that hear the music",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xp8qrq/no_meshes_just_lines_that_hear_the_music/",
-      "publishedAt": "2026-11-06T09:37:13+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
