@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-09T12:21:46.935786+00:00",
+  "updatedAt": "2026-12-10T15:03:57.475960+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,27 @@
     }
   ],
   "items": [
+    {
+      "title": "Unity 6.7 LTS: The best Unity to date, and a bridge to Unity 7",
+      "url": "https://unity.com/blog/unity-6.7-lts-is-now-available",
+      "publishedAt": "2026-12-09T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Reaching the goal: When is your game ready to publish?",
+      "url": "https://unity.com/blog/when-is-your-video-game-ready-to-publish",
+      "publishedAt": "2026-12-09T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "How Hell Maiden uses Unity’s Timeline for roguelite levels",
+      "url": "https://unity.com/blog/hell-maiden-unity-timeline-level-design",
+      "publishedAt": "2026-12-09T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "Egor missed his wife, so he built her a Viking game with Unity Spark",
       "url": "https://unity.com/blog/egor-viking-game-unity-spark",
@@ -2103,27 +2124,6 @@
       "title": "How we keep the player visible in our isometric Unity RPG",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpg0qd/how_we_keep_the_player_visible_in_our_isometric/",
       "publishedAt": "2026-11-06T15:45:02+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Setting up environmental sounds and attenuation curves (Unity & FMOD)",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpf7my/setting_up_environmental_sounds_and_attenuation/",
-      "publishedAt": "2026-11-06T15:12:28+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "how to make my pixel art texture not smear...outwards when it gets far away? but also not have the textures be all grainy",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpf7k6/how_to_make_my_pixel_art_texture_not/",
-      "publishedAt": "2026-11-06T15:12:22+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Night scenes coming soon to my game",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpeclw/night_scenes_coming_soon_to_my_game/",
-      "publishedAt": "2026-11-06T14:36:35+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
