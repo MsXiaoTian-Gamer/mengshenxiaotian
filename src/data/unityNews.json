@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T16:05:14.050987+00:00",
+  "updatedAt": "2026-12-12T15:22:25.589854+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -30,6 +30,13 @@
     {
       "title": "How Vespertales uses custom flood fill lighting in Unity",
       "url": "https://unity.com/blog/vespertales-flood-fill-light",
+      "publishedAt": "2026-12-11T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Automate 3D data prep with AI agents and pipelines: Four workflows from Unity experts",
+      "url": "https://unity.com/blog/automate-3d-data-prep-ai-agents-and-pipelines",
       "publishedAt": "2026-12-11T00:00:00+00:00",
       "source": "Unity 官方博客",
       "category": "官方资讯"
@@ -2117,13 +2124,6 @@
       "title": "He's not much, but this little dude is starting to grow on me.🌱",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpj489/hes_not_much_but_this_little_dude_is_starting_to/",
       "publishedAt": "2026-11-06T17:44:40+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Please destroy my Brotato-inspired web game. It keeps getting rejected by CrazyGames and I am completely stuck.",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpgasa/please_destroy_my_brotatoinspired_web_game_it/",
-      "publishedAt": "2026-11-06T15:56:23+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
