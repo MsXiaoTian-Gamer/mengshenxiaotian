@@ -94,16 +94,20 @@ export default function QuizPage() {
       )}
 
       <main className="quiz-container" id="mainContent">
+        <nav className="v4-unity-hub-nav" aria-label="Unity 学习中心导航">
+          <Link to="/learn" className="v4-hub-tab">
+            🧭 学习路线
+          </Link>
+          <Link to="/unity-daily" className="v4-hub-tab">
+            📅 每日八股精讲
+          </Link>
+          <Link to="/quiz" className="v4-hub-tab is-active">
+            📝 全量刷题库
+          </Link>
+        </nav>
+
         {/* ===== 今日题 ===== */}
         <section className="quiz-today">
-          <div className="quiz-window-bar">
-            <span className="quiz-dots">
-              <i></i>
-              <i></i>
-              <i></i>
-            </span>
-            <span className="quiz-window-title">~/dev/unity-interview — 每日一题</span>
-          </div>
           <div className="quiz-today-body">
             <div className="quiz-today-head">
               <span className="quiz-day-no">DAY {String(Math.max(1, dayNo)).padStart(3, '0')}</span>
@@ -112,10 +116,10 @@ export default function QuizPage() {
             </div>
             <h1 className="quiz-today-question">{today.question}</h1>
             <div className="quiz-actions">
-              <button className="quiz-btn" onClick={() => setTodayOpen((v) => !v)}>
-                {todayOpen ? '收起答案' : '查看答案 / 要点'}
+              <button className="v4-btn v4-btn-primary" onClick={() => setTodayOpen((v) => !v)}>
+                {todayOpen ? '收起答案 ▲' : '查看答案与面试表达 ▼'}
               </button>
-              <Link className="quiz-link" to="/archive">
+              <Link className="v4-btn v4-btn-secondary" to="/archive">
                 文章归档 →
               </Link>
             </div>
