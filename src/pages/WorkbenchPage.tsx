@@ -10,6 +10,88 @@ import {
 
 type ActiveTab = 'overview' | 'tables' | 'changelog' | 'notes'
 
+const WORKBENCH_EDIT_SESSION_KEY = 'wb_edit_unlocked_v1'
+const WORKBENCH_EDIT_PASS_SHA256 =
+  '61eaa40934e92287aaacff60cb1bcd9321035bda37f2882ed9909b65910a38eb'
+
+/** Pure-JS SHA-256 fallback for non-HTTPS local preview environments. */
+function sha256Fallback(ascii: string): string {
+  const bytes = new TextEncoder().encode(ascii)
+  const bitLen = bytes.length * 8
+  const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64
+  const padded = new Uint8Array(paddedLen)
+  padded.set(bytes)
+  padded[bytes.length] = 0x80
+  const view = new DataView(padded.buffer)
+  view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false)
+  view.setUint32(paddedLen - 4, bitLen >>> 0, false)
+
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ]
+  const H = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19,
+  ]
+  const rotr = (n: number, x: number) => (x >>> n) | (x << (32 - n))
+  const w = new Uint32Array(64)
+
+  for (let offset = 0; offset < paddedLen; offset += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false)
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3)
+      const s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10)
+      w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0
+    }
+    let [a, b, c, d, e, f, g, h] = H
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e)
+      const ch = (e & f) ^ (~e & g)
+      const temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0
+      const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a)
+      const maj = (a & b) ^ (a & c) ^ (b & c)
+      const temp2 = (S0 + maj) >>> 0
+      h = g
+      g = f
+      f = e
+      e = (d + temp1) >>> 0
+      d = c
+      c = b
+      b = a
+      a = (temp1 + temp2) >>> 0
+    }
+    H[0] = (H[0] + a) >>> 0
+    H[1] = (H[1] + b) >>> 0
+    H[2] = (H[2] + c) >>> 0
+    H[3] = (H[3] + d) >>> 0
+    H[4] = (H[4] + e) >>> 0
+    H[5] = (H[5] + f) >>> 0
+    H[6] = (H[6] + g) >>> 0
+    H[7] = (H[7] + h) >>> 0
+  }
+  return H.map((v) => v.toString(16).padStart(8, '0')).join('')
+}
+
+async function sha256Hex(input: string): Promise<string> {
+  if (typeof crypto !== 'undefined' && crypto.subtle) {
+    try {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input))
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('')
+    } catch {
+      // Fallback below
+    }
+  }
+  return sha256Fallback(input)
+}
+
 function todayStr() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -52,6 +134,19 @@ const EMPTY_GAME_FORM: GameFormState = {
 }
 
 export default function WorkbenchPage() {
+  const [editUnlocked, setEditUnlocked] = useState<boolean>(() => {
+    try {
+      return sessionStorage.getItem(WORKBENCH_EDIT_SESSION_KEY) === '1'
+    } catch {
+      return false
+    }
+  })
+  const [authModalOpen, setAuthModalOpen] = useState(false)
+  const [passInput, setPassInput] = useState('')
+  const [showPass, setShowPass] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [verifying, setVerifying] = useState(false)
+
   const [games, setGames] = useState<WorkbenchGame[]>(loadInitialGames)
   const [selectedId, setSelectedId] = useState<string>(() => loadInitialGames()[0]?.id ?? '')
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview')
@@ -97,6 +192,53 @@ export default function WorkbenchPage() {
     toastTimerRef.current = window.setTimeout(() => setToast(null), 2200)
   }
 
+  function openAuthModal() {
+    setPassInput('')
+    setAuthError(null)
+    setShowPass(false)
+    setAuthModalOpen(true)
+  }
+
+  async function handleUnlockEdit(e: FormEvent) {
+    e.preventDefault()
+    if (!passInput) return
+    setVerifying(true)
+    setAuthError(null)
+    const digest = await sha256Hex(passInput)
+    setVerifying(false)
+    if (digest === WORKBENCH_EDIT_PASS_SHA256) {
+      try {
+        sessionStorage.setItem(WORKBENCH_EDIT_SESSION_KEY, '1')
+      } catch {
+        // Ignore sessionStorage errors
+      }
+      setEditUnlocked(true)
+      setAuthModalOpen(false)
+      setPassInput('')
+      notify('已解锁编辑模式')
+    } else {
+      setAuthError('密码错误，请重新输入。')
+    }
+  }
+
+  function handleLockEdit() {
+    try {
+      sessionStorage.removeItem(WORKBENCH_EDIT_SESSION_KEY)
+    } catch {
+      // Ignore
+    }
+    setEditUnlocked(false)
+    setGameModalOpen(false)
+    setTableModalOpen(false)
+    notify('已切换回只读浏览模式')
+  }
+
+  function requireEdit(): boolean {
+    if (editUnlocked) return true
+    openAuthModal()
+    return false
+  }
+
   const filteredGames = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
     return games.filter((g) => {
@@ -122,7 +264,7 @@ export default function WorkbenchPage() {
   }, [games])
 
   function updateSelectedGame(updater: (g: WorkbenchGame) => WorkbenchGame) {
-    if (!selectedGame) return
+    if (!selectedGame || !requireEdit()) return
     setGames((prev) =>
       prev.map((g) =>
         g.id === selectedGame.id ? { ...updater(g), updatedAt: todayStr() } : g,
@@ -131,11 +273,13 @@ export default function WorkbenchPage() {
   }
 
   function openNewGameModal() {
+    if (!requireEdit()) return
     setGameForm(EMPTY_GAME_FORM)
     setGameModalOpen(true)
   }
 
   function openEditGameModal(g: WorkbenchGame) {
+    if (!requireEdit()) return
     setGameForm({
       id: g.id,
       name: g.name,
@@ -152,6 +296,7 @@ export default function WorkbenchPage() {
 
   function handleSaveGame(e: FormEvent) {
     e.preventDefault()
+    if (!requireEdit()) return
     const name = gameForm.name.trim()
     if (!name) return
     const tags = gameForm.tags
@@ -208,6 +353,7 @@ export default function WorkbenchPage() {
   }
 
   function handleDeleteGame(g: WorkbenchGame) {
+    if (!requireEdit()) return
     if (!window.confirm(`确定要从工作台删除 ${g.name} 吗？`)) return
     setGames((prev) => {
       const next = prev.filter((item) => item.id !== g.id)
@@ -219,7 +365,7 @@ export default function WorkbenchPage() {
 
   function handleAddMetric(e: FormEvent) {
     e.preventDefault()
-    if (!metricKey.trim() || !metricVal.trim()) return
+    if (!requireEdit() || !metricKey.trim() || !metricVal.trim()) return
     updateSelectedGame((g) => ({
       ...g,
       metrics: [
@@ -235,6 +381,7 @@ export default function WorkbenchPage() {
 
   function handleCreateTable(e: FormEvent) {
     e.preventDefault()
+    if (!requireEdit()) return
     const columns = tableCols
       .split(/[,，]/)
       .map((s) => s.trim())
@@ -252,6 +399,7 @@ export default function WorkbenchPage() {
 
   function handleAddRow(tableId: string, colCount: number, e: FormEvent) {
     e.preventDefault()
+    if (!requireEdit()) return
     const draft = Array.from({ length: colCount }, (_, i) => (rowDrafts[tableId]?.[i] ?? '').trim())
     if (draft.every((v) => !v)) return
     updateSelectedGame((g) => ({
@@ -264,7 +412,7 @@ export default function WorkbenchPage() {
 
   function handleAddLog(e: FormEvent) {
     e.preventDefault()
-    if (!logVer.trim() || !logNote.trim()) return
+    if (!requireEdit() || !logVer.trim() || !logNote.trim()) return
     const ver = logVer.trim()
     updateSelectedGame((g) => ({
       ...g,
@@ -287,7 +435,7 @@ export default function WorkbenchPage() {
 
   function handleAddTodo(e: FormEvent) {
     e.preventDefault()
-    if (!todoText.trim()) return
+    if (!requireEdit() || !todoText.trim()) return
     updateSelectedGame((g) => ({
       ...g,
       todos: [...g.todos, { text: todoText.trim(), done: false }],
@@ -307,6 +455,10 @@ export default function WorkbenchPage() {
   }
 
   function handleImportJson(e: ChangeEvent<HTMLInputElement>) {
+    if (!requireEdit()) {
+      e.target.value = ''
+      return
+    }
     const file = e.target.files?.[0]
     if (!file) return
     const reader = new FileReader()
@@ -355,6 +507,7 @@ export default function WorkbenchPage() {
   }
 
   function handleResetDefault() {
+    if (!requireEdit()) return
     if (!window.confirm('确定重置为内置的 7 款游戏初始数据吗？（当前浏览器未导出的修改将被覆盖）')) return
     const fresh = structuredClone(DEFAULT_WORKBENCH_GAMES)
     setGames(fresh)
@@ -366,34 +519,54 @@ export default function WorkbenchPage() {
     <main className="wb-page" id="mainContent">
       <header className="wb-top-banner">
         <div>
-          <p className="wb-kicker">STUDIO WORKBENCH / GAME ARCHIVE</p>
+          <p className="wb-kicker">
+            STUDIO WORKBENCH / {editUnlocked ? 'EDIT MODE UNLOCKED' : 'READ-ONLY VIEW'}
+          </p>
           <h1 className="wb-heading">游戏开发数据工作台</h1>
           <p className="wb-subtitle">
-            收录每款独立游戏的体量指标、数值表、版本迭代与设计笔记（浏览器本地自动保存，支持 JSON 备份）。
+            {editUnlocked
+              ? '编辑模式已解锁：所有新增、修改与笔记将自动保存在本地浏览器。'
+              : '当前为只读浏览模式，可自由查阅全部项目数据；如需编辑或新增内容请先输入密码解锁。'}
           </p>
         </div>
         <div className="wb-toolbar">
-          <button type="button" className="wb-btn wb-btn-primary" onClick={openNewGameModal}>
-            + 收录新游戏
-          </button>
+          {editUnlocked ? (
+            <>
+              <button type="button" className="wb-btn wb-btn-primary" onClick={openNewGameModal}>
+                + 收录新游戏
+              </button>
+              <button type="button" className="wb-btn" onClick={() => importRef.current?.click()}>
+                导入 JSON
+              </button>
+              <input
+                ref={importRef}
+                type="file"
+                accept=".json"
+                style={{ display: 'none' }}
+                onChange={handleImportJson}
+              />
+              <button
+                type="button"
+                className="wb-btn"
+                onClick={handleResetDefault}
+                title="恢复内置初始数据"
+              >
+                重置
+              </button>
+              <button type="button" className="wb-btn wb-btn-danger" onClick={handleLockEdit}>
+                🔒 锁定编辑
+              </button>
+            </>
+          ) : (
+            <button type="button" className="wb-btn wb-btn-primary" onClick={openAuthModal}>
+              🔓 解锁编辑模式
+            </button>
+          )}
           <button type="button" className="wb-btn" onClick={handleExportJson}>
             导出 JSON
           </button>
-          <button type="button" className="wb-btn" onClick={() => importRef.current?.click()}>
-            导入 JSON
-          </button>
-          <input
-            ref={importRef}
-            type="file"
-            accept=".json"
-            style={{ display: 'none' }}
-            onChange={handleImportJson}
-          />
           <button type="button" className="wb-btn" onClick={handleCopyMarkdown}>
             复制作品集 MD
-          </button>
-          <button type="button" className="wb-btn" onClick={handleResetDefault} title="恢复内置初始数据">
-            重置
           </button>
         </div>
       </header>
@@ -470,11 +643,20 @@ export default function WorkbenchPage() {
                       <span className="wb-ver-chip">{g.version || '-'}</span>
                     </div>
                     <div className="wb-game-item-meta">
-                      <span className={`wb-badge ${st.className}`} style={{ padding: '1px 6px', fontSize: 11 }}>
+                      <span
+                        className={`wb-badge ${st.className}`}
+                        style={{ padding: '1px 6px', fontSize: 11 }}
+                      >
                         <span className="wb-dot" />
                         {st.label}
                       </span>
-                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span
+                        style={{
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
                         {g.engine || '未填引擎'}
                       </span>
                     </div>
@@ -487,7 +669,7 @@ export default function WorkbenchPage() {
 
         <section className="wb-detail">
           {!selectedGame ? (
-            <div className="wb-card wb-empty">点击上方「+ 收录新游戏」开始建立你的游戏数据档案。</div>
+            <div className="wb-card wb-empty">暂无游戏档案。</div>
           ) : (
             <>
               <div className="wb-card">
@@ -502,24 +684,26 @@ export default function WorkbenchPage() {
                       <span className="wb-ver-chip">{selectedGame.version}</span>
                       <span className="wb-badge wb-badge-engine">{selectedGame.engine}</span>
                     </div>
-                    <p className="wb-pitch">{selectedGame.pitch || '暂无简介，可点击右侧「编辑档案」补充。'}</p>
+                    <p className="wb-pitch">{selectedGame.pitch || '暂无简介。'}</p>
                   </div>
-                  <div className="wb-toolbar">
-                    <button
-                      type="button"
-                      className="wb-btn wb-btn-sm"
-                      onClick={() => openEditGameModal(selectedGame)}
-                    >
-                      编辑档案
-                    </button>
-                    <button
-                      type="button"
-                      className="wb-btn wb-btn-sm wb-btn-danger"
-                      onClick={() => handleDeleteGame(selectedGame)}
-                    >
-                      删除
-                    </button>
-                  </div>
+                  {editUnlocked && (
+                    <div className="wb-toolbar">
+                      <button
+                        type="button"
+                        className="wb-btn wb-btn-sm"
+                        onClick={() => openEditGameModal(selectedGame)}
+                      >
+                        编辑档案
+                      </button>
+                      <button
+                        type="button"
+                        className="wb-btn wb-btn-sm wb-btn-danger"
+                        onClick={() => handleDeleteGame(selectedGame)}
+                      >
+                        删除
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="wb-meta-bar">
@@ -601,28 +785,30 @@ export default function WorkbenchPage() {
                   <div className="wb-section-head">
                     <h3 className="wb-section-title">核心数据指标卡片</h3>
                     <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                      随时录入体量、留存、帧率、关卡数等关键数据
+                      {editUnlocked ? '随时录入体量、留存、帧率、关卡数等关键数据' : '只读展示'}
                     </span>
                   </div>
                   {selectedGame.metrics.length === 0 ? (
-                    <div className="wb-empty">暂无指标卡片，在下方添加一条数据。</div>
+                    <div className="wb-empty">暂无指标卡片。</div>
                   ) : (
                     <div className="wb-metrics-grid">
                       {selectedGame.metrics.map((m, idx) => (
                         <div key={`${m.key}-${idx}`} className="wb-metric-card">
-                          <button
-                            type="button"
-                            className="wb-icon-del"
-                            title="删除指标"
-                            onClick={() =>
-                              updateSelectedGame((g) => ({
-                                ...g,
-                                metrics: g.metrics.filter((_, i) => i !== idx),
-                              }))
-                            }
-                          >
-                            ✕
-                          </button>
+                          {editUnlocked && (
+                            <button
+                              type="button"
+                              className="wb-icon-del"
+                              title="删除指标"
+                              onClick={() =>
+                                updateSelectedGame((g) => ({
+                                  ...g,
+                                  metrics: g.metrics.filter((_, i) => i !== idx),
+                                }))
+                              }
+                            >
+                              ✕
+                            </button>
+                          )}
                           <div className="wb-metric-k">{m.key}</div>
                           <div className="wb-metric-v">{m.value}</div>
                           {m.note && <div className="wb-metric-note">{m.note}</div>}
@@ -631,34 +817,36 @@ export default function WorkbenchPage() {
                     </div>
                   )}
 
-                  <form className="wb-inline-form" onSubmit={handleAddMetric}>
-                    <input
-                      className="wb-input"
-                      style={{ flex: 1, minWidth: 130 }}
-                      placeholder="指标名（如：次留 / 关卡数）"
-                      value={metricKey}
-                      onChange={(e) => setMetricKey(e.target.value)}
-                      required
-                    />
-                    <input
-                      className="wb-input"
-                      style={{ flex: 1, minWidth: 110 }}
-                      placeholder="数值（如：42% / 24 关）"
-                      value={metricVal}
-                      onChange={(e) => setMetricVal(e.target.value)}
-                      required
-                    />
-                    <input
-                      className="wb-input"
-                      style={{ flex: 1.5, minWidth: 150 }}
-                      placeholder="补充说明（可选）"
-                      value={metricNote}
-                      onChange={(e) => setMetricNote(e.target.value)}
-                    />
-                    <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
-                      + 添加指标
-                    </button>
-                  </form>
+                  {editUnlocked && (
+                    <form className="wb-inline-form" onSubmit={handleAddMetric}>
+                      <input
+                        className="wb-input"
+                        style={{ flex: 1, minWidth: 130 }}
+                        placeholder="指标名（如：次留 / 关卡数）"
+                        value={metricKey}
+                        onChange={(e) => setMetricKey(e.target.value)}
+                        required
+                      />
+                      <input
+                        className="wb-input"
+                        style={{ flex: 1, minWidth: 110 }}
+                        placeholder="数值（如：42% / 24 关）"
+                        value={metricVal}
+                        onChange={(e) => setMetricVal(e.target.value)}
+                        required
+                      />
+                      <input
+                        className="wb-input"
+                        style={{ flex: 1.5, minWidth: 150 }}
+                        placeholder="补充说明（可选）"
+                        value={metricNote}
+                        onChange={(e) => setMetricNote(e.target.value)}
+                      />
+                      <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
+                        + 添加指标
+                      </button>
+                    </form>
+                  )}
                 </div>
               )}
 
@@ -666,36 +854,38 @@ export default function WorkbenchPage() {
                 <>
                   <div className="wb-section-head" style={{ marginBottom: 0 }}>
                     <h3 className="wb-section-title">自定义数值 / 系统 / 测试记录表</h3>
-                    <button
-                      type="button"
-                      className="wb-btn wb-btn-primary wb-btn-sm"
-                      onClick={() => setTableModalOpen(true)}
-                    >
-                      + 新建数据表
-                    </button>
+                    {editUnlocked && (
+                      <button
+                        type="button"
+                        className="wb-btn wb-btn-primary wb-btn-sm"
+                        onClick={() => setTableModalOpen(true)}
+                      >
+                        + 新建数据表
+                      </button>
+                    )}
                   </div>
                   {selectedGame.tables.length === 0 ? (
-                    <div className="wb-card wb-empty">
-                      暂无数据表。点击右上角「+ 新建数据表」记录星球倍率、角色数值或测试记录。
-                    </div>
+                    <div className="wb-card wb-empty">暂无数据表。</div>
                   ) : (
                     selectedGame.tables.map((tbl) => (
                       <div key={tbl.id} className="wb-card">
                         <div className="wb-section-head">
                           <h4 className="wb-section-title">{tbl.title}</h4>
-                          <button
-                            type="button"
-                            className="wb-btn wb-btn-sm wb-btn-danger"
-                            onClick={() => {
-                              if (!window.confirm(`确定删除数据表「${tbl.title}」吗？`)) return
-                              updateSelectedGame((g) => ({
-                                ...g,
-                                tables: g.tables.filter((t) => t.id !== tbl.id),
-                              }))
-                            }}
-                          >
-                            删除表
-                          </button>
+                          {editUnlocked && (
+                            <button
+                              type="button"
+                              className="wb-btn wb-btn-sm wb-btn-danger"
+                              onClick={() => {
+                                if (!window.confirm(`确定删除数据表「${tbl.title}」吗？`)) return
+                                updateSelectedGame((g) => ({
+                                  ...g,
+                                  tables: g.tables.filter((t) => t.id !== tbl.id),
+                                }))
+                              }}
+                            >
+                              删除表
+                            </button>
+                          )}
                         </div>
                         <div className="wb-table-wrap">
                           <table className="wb-table">
@@ -704,14 +894,14 @@ export default function WorkbenchPage() {
                                 {tbl.columns.map((c) => (
                                   <th key={c}>{c}</th>
                                 ))}
-                                <th style={{ width: 42 }} />
+                                {editUnlocked && <th style={{ width: 42 }} />}
                               </tr>
                             </thead>
                             <tbody>
                               {tbl.rows.length === 0 ? (
                                 <tr>
                                   <td
-                                    colSpan={tbl.columns.length + 1}
+                                    colSpan={tbl.columns.length + (editUnlocked ? 1 : 0)}
                                     style={{ textAlign: 'center', color: 'var(--text-secondary)' }}
                                   >
                                     暂无行数据
@@ -723,54 +913,63 @@ export default function WorkbenchPage() {
                                     {tbl.columns.map((_, cIdx) => (
                                       <td key={cIdx}>{row[cIdx] ?? ''}</td>
                                     ))}
-                                    <td>
-                                      <button
-                                        type="button"
-                                        className="wb-icon-del"
-                                        onClick={() =>
-                                          updateSelectedGame((g) => ({
-                                            ...g,
-                                            tables: g.tables.map((t) =>
-                                              t.id === tbl.id
-                                                ? { ...t, rows: t.rows.filter((_, i) => i !== rIdx) }
-                                                : t,
-                                            ),
-                                          }))
-                                        }
-                                      >
-                                        ✕
-                                      </button>
-                                    </td>
+                                    {editUnlocked && (
+                                      <td>
+                                        <button
+                                          type="button"
+                                          className="wb-icon-del"
+                                          onClick={() =>
+                                            updateSelectedGame((g) => ({
+                                              ...g,
+                                              tables: g.tables.map((t) =>
+                                                t.id === tbl.id
+                                                  ? {
+                                                      ...t,
+                                                      rows: t.rows.filter((_, i) => i !== rIdx),
+                                                    }
+                                                  : t,
+                                              ),
+                                            }))
+                                          }
+                                        >
+                                          ✕
+                                        </button>
+                                      </td>
+                                    )}
                                   </tr>
                                 ))
                               )}
                             </tbody>
                           </table>
                         </div>
-                        <form
-                          className="wb-inline-form"
-                          onSubmit={(e) => handleAddRow(tbl.id, tbl.columns.length, e)}
-                        >
-                          {tbl.columns.map((col, cIdx) => (
-                            <input
-                              key={col}
-                              className="wb-input"
-                              style={{ flex: 1, minWidth: 100 }}
-                              placeholder={col}
-                              value={rowDrafts[tbl.id]?.[cIdx] ?? ''}
-                              onChange={(e) =>
-                                setRowDrafts((prev) => {
-                                  const next = [...(prev[tbl.id] ?? Array(tbl.columns.length).fill(''))]
-                                  next[cIdx] = e.target.value
-                                  return { ...prev, [tbl.id]: next }
-                                })
-                              }
-                            />
-                          ))}
-                          <button type="submit" className="wb-btn wb-btn-sm">
-                            + 追加一行
-                          </button>
-                        </form>
+                        {editUnlocked && (
+                          <form
+                            className="wb-inline-form"
+                            onSubmit={(e) => handleAddRow(tbl.id, tbl.columns.length, e)}
+                          >
+                            {tbl.columns.map((col, cIdx) => (
+                              <input
+                                key={col}
+                                className="wb-input"
+                                style={{ flex: 1, minWidth: 100 }}
+                                placeholder={col}
+                                value={rowDrafts[tbl.id]?.[cIdx] ?? ''}
+                                onChange={(e) =>
+                                  setRowDrafts((prev) => {
+                                    const next = [
+                                      ...(prev[tbl.id] ?? Array(tbl.columns.length).fill('')),
+                                    ]
+                                    next[cIdx] = e.target.value
+                                    return { ...prev, [tbl.id]: next }
+                                  })
+                                }
+                              />
+                            ))}
+                            <button type="submit" className="wb-btn wb-btn-sm">
+                              + 追加一行
+                            </button>
+                          </form>
+                        )}
                       </div>
                     ))
                   )}
@@ -779,66 +978,71 @@ export default function WorkbenchPage() {
 
               {activeTab === 'changelog' && (
                 <>
-                  <div className="wb-card">
-                    <h3 className="wb-section-title" style={{ marginBottom: 10 }}>
-                      记录新版本构建
-                    </h3>
-                    <form onSubmit={handleAddLog}>
-                      <div className="wb-inline-form" style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}>
-                        <input
-                          className="wb-input"
-                          style={{ width: 140 }}
-                          placeholder="版本号（如 v22.12）"
-                          value={logVer}
-                          onChange={(e) => setLogVer(e.target.value)}
-                          required
-                        />
-                        <input
-                          className="wb-input"
-                          style={{ width: 155 }}
-                          placeholder="Commit Hash（可选）"
-                          value={logCommit}
-                          onChange={(e) => setLogCommit(e.target.value)}
-                        />
-                        <input
-                          className="wb-input"
-                          type="date"
-                          style={{ width: 145 }}
-                          value={logDate}
-                          onChange={(e) => setLogDate(e.target.value)}
-                        />
-                        <label
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            fontSize: 12,
-                            color: 'var(--text-muted)',
-                          }}
+                  {editUnlocked && (
+                    <div className="wb-card">
+                      <h3 className="wb-section-title" style={{ marginBottom: 10 }}>
+                        记录新版本构建
+                      </h3>
+                      <form onSubmit={handleAddLog}>
+                        <div
+                          className="wb-inline-form"
+                          style={{ marginTop: 0, paddingTop: 0, borderTop: 'none' }}
                         >
                           <input
-                            type="checkbox"
-                            checked={logSyncVer}
-                            onChange={(e) => setLogSyncVer(e.target.checked)}
+                            className="wb-input"
+                            style={{ width: 140 }}
+                            placeholder="版本号（如 v22.12）"
+                            value={logVer}
+                            onChange={(e) => setLogVer(e.target.value)}
+                            required
                           />
-                          同步更新当前版本号
-                        </label>
-                      </div>
-                      <div className="wb-inline-form">
-                        <input
-                          className="wb-input"
-                          style={{ flex: 1, minWidth: 220 }}
-                          placeholder="本版本更新内容、修复项或关键数值调整..."
-                          value={logNote}
-                          onChange={(e) => setLogNote(e.target.value)}
-                          required
-                        />
-                        <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
-                          + 收录日志
-                        </button>
-                      </div>
-                    </form>
-                  </div>
+                          <input
+                            className="wb-input"
+                            style={{ width: 155 }}
+                            placeholder="Commit Hash（可选）"
+                            value={logCommit}
+                            onChange={(e) => setLogCommit(e.target.value)}
+                          />
+                          <input
+                            className="wb-input"
+                            type="date"
+                            style={{ width: 145 }}
+                            value={logDate}
+                            onChange={(e) => setLogDate(e.target.value)}
+                          />
+                          <label
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              fontSize: 12,
+                              color: 'var(--text-muted)',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={logSyncVer}
+                              onChange={(e) => setLogSyncVer(e.target.checked)}
+                            />
+                            同步更新当前版本号
+                          </label>
+                        </div>
+                        <div className="wb-inline-form">
+                          <input
+                            className="wb-input"
+                            style={{ flex: 1, minWidth: 220 }}
+                            placeholder="本版本更新内容、修复项或关键数值调整..."
+                            value={logNote}
+                            onChange={(e) => setLogNote(e.target.value)}
+                            required
+                          />
+                          <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
+                            + 收录日志
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  )}
 
                   <div className="wb-card">
                     <div className="wb-section-head">
@@ -860,18 +1064,20 @@ export default function WorkbenchPage() {
                                   {log.date}
                                   {log.commit && log.commit !== '-' ? ` · #${log.commit}` : ''}
                                 </span>
-                                <button
-                                  type="button"
-                                  className="wb-icon-del"
-                                  onClick={() =>
-                                    updateSelectedGame((g) => ({
-                                      ...g,
-                                      changelog: g.changelog.filter((_, i) => i !== idx),
-                                    }))
-                                  }
-                                >
-                                  ✕
-                                </button>
+                                {editUnlocked && (
+                                  <button
+                                    type="button"
+                                    className="wb-icon-del"
+                                    onClick={() =>
+                                      updateSelectedGame((g) => ({
+                                        ...g,
+                                        changelog: g.changelog.filter((_, i) => i !== idx),
+                                      }))
+                                    }
+                                  >
+                                    ✕
+                                  </button>
+                                )}
                               </div>
                             </div>
                             <div className="wb-log-note">{log.note}</div>
@@ -889,7 +1095,8 @@ export default function WorkbenchPage() {
                     <div className="wb-section-head">
                       <h3 className="wb-section-title">迭代待办清单</h3>
                       <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-                        {selectedGame.todos.filter((t) => t.done).length}/{selectedGame.todos.length} 已完成
+                        {selectedGame.todos.filter((t) => t.done).length}/{selectedGame.todos.length}{' '}
+                        已完成
                       </span>
                     </div>
                     <div className="wb-todo-list">
@@ -903,6 +1110,7 @@ export default function WorkbenchPage() {
                             <input
                               type="checkbox"
                               checked={t.done}
+                              disabled={!editUnlocked}
                               onChange={(e) =>
                                 updateSelectedGame((g) => ({
                                   ...g,
@@ -913,47 +1121,59 @@ export default function WorkbenchPage() {
                               }
                             />
                             <span>{t.text}</span>
-                            <button
-                              type="button"
-                              className="wb-icon-del"
-                              onClick={() =>
-                                updateSelectedGame((g) => ({
-                                  ...g,
-                                  todos: g.todos.filter((_, i) => i !== idx),
-                                }))
-                              }
-                            >
-                              ✕
-                            </button>
+                            {editUnlocked && (
+                              <button
+                                type="button"
+                                className="wb-icon-del"
+                                onClick={() =>
+                                  updateSelectedGame((g) => ({
+                                    ...g,
+                                    todos: g.todos.filter((_, i) => i !== idx),
+                                  }))
+                                }
+                              >
+                                ✕
+                              </button>
+                            )}
                           </div>
                         ))
                       )}
                     </div>
-                    <form className="wb-inline-form" onSubmit={handleAddTodo}>
-                      <input
-                        className="wb-input"
-                        style={{ flex: 1 }}
-                        placeholder="输入下一项优化或开发任务..."
-                        value={todoText}
-                        onChange={(e) => setTodoText(e.target.value)}
-                        required
-                      />
-                      <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
-                        添加
-                      </button>
-                    </form>
+                    {editUnlocked && (
+                      <form className="wb-inline-form" onSubmit={handleAddTodo}>
+                        <input
+                          className="wb-input"
+                          style={{ flex: 1 }}
+                          placeholder="输入下一项优化或开发任务..."
+                          value={todoText}
+                          onChange={(e) => setTodoText(e.target.value)}
+                          required
+                        />
+                        <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
+                          添加
+                        </button>
+                      </form>
+                    )}
                   </div>
 
                   <div className="wb-card">
                     <div className="wb-section-head">
                       <h3 className="wb-section-title">设计笔记与架构备忘</h3>
-                      <span style={{ fontSize: 12, color: 'var(--brand)' }}>实时自动保存</span>
+                      <span
+                        style={{
+                          fontSize: 12,
+                          color: editUnlocked ? 'var(--brand)' : 'var(--text-secondary)',
+                        }}
+                      >
+                        {editUnlocked ? '实时自动保存' : '只读模式'}
+                      </span>
                     </div>
                     <textarea
                       className="wb-textarea wb-notes-area"
                       value={selectedGame.notes}
+                      readOnly={!editUnlocked}
                       onChange={(e) => updateSelectedGame((g) => ({ ...g, notes: e.target.value }))}
-                      placeholder="记录数值公式、美术规范、踩坑总结、上线复盘..."
+                      placeholder={editUnlocked ? '记录数值公式、美术规范、踩坑总结、上线复盘...' : '暂无笔记。'}
                     />
                   </div>
                 </div>
@@ -963,7 +1183,63 @@ export default function WorkbenchPage() {
         </section>
       </div>
 
-      {gameModalOpen && (
+      {authModalOpen && (
+        <div
+          className="wb-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAuthModalOpen(false)
+          }}
+        >
+          <div className="wb-modal" role="dialog" aria-modal="true" style={{ maxWidth: 420 }}>
+            <h2>解锁编辑模式</h2>
+            <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
+              浏览工作台无需密码；输入管理员密码后可新增、编辑、删除游戏数据与笔记。
+            </p>
+            <form onSubmit={handleUnlockEdit}>
+              <div className="wb-field">
+                <label>编辑密码</label>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <input
+                    className="wb-input"
+                    type={showPass ? 'text' : 'password'}
+                    value={passInput}
+                    onChange={(e) => {
+                      setPassInput(e.target.value)
+                      if (authError) setAuthError(null)
+                    }}
+                    placeholder="请输入密码..."
+                    autoFocus
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="wb-btn wb-btn-sm"
+                    onClick={() => setShowPass((v) => !v)}
+                  >
+                    {showPass ? '隐藏' : '显示'}
+                  </button>
+                </div>
+              </div>
+              {authError && (
+                <p style={{ fontSize: 12.5, color: 'var(--c-red)', marginBottom: 8 }} role="alert">
+                  {authError}
+                </p>
+              )}
+              <div className="wb-modal-actions">
+                <button type="button" className="wb-btn" onClick={() => setAuthModalOpen(false)}>
+                  取消
+                </button>
+                <button type="submit" className="wb-btn wb-btn-primary" disabled={verifying}>
+                  {verifying ? '校验中...' : '解锁编辑'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {editUnlocked && gameModalOpen && (
         <div
           className="wb-modal-backdrop"
           onClick={(e) => {
@@ -998,7 +1274,9 @@ export default function WorkbenchPage() {
                   <select
                     className="wb-select"
                     value={gameForm.status}
-                    onChange={(e) => setGameForm({ ...gameForm, status: e.target.value as GameStatus })}
+                    onChange={(e) =>
+                      setGameForm({ ...gameForm, status: e.target.value as GameStatus })
+                    }
                   >
                     <option value="active">开发中</option>
                     <option value="polishing">打磨中</option>
@@ -1068,7 +1346,7 @@ export default function WorkbenchPage() {
         </div>
       )}
 
-      {tableModalOpen && (
+      {editUnlocked && tableModalOpen && (
         <div
           className="wb-modal-backdrop"
           onClick={(e) => {
