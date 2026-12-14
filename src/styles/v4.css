@@ -1655,3 +1655,93 @@ body::after {
     grid-template-columns: 1fr;
   }
 }
+
+/* ================= v4.2 Game Cover & Visual Gallery ================= */
+.v4-game-cover,
+.v4-card-cover-wrap {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--v4-border);
+  background: var(--v4-bg-subtle);
+  margin-bottom: 6px;
+}
+.v4-game-cover img,
+.v4-card-cover-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.24s ease;
+}
+.v4-game-card:hover .v4-game-cover img,
+.project-card:hover .v4-card-cover-wrap img {
+  transform: scale(1.03);
+}
+
+.v4-detail-cover {
+  width: 100%;
+  max-height: 360px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--v4-border);
+  background: var(--v4-bg-subtle);
+  margin-bottom: 20px;
+  cursor: zoom-in;
+}
+.v4-detail-cover img {
+  width: 100%;
+  height: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  display: block;
+}
+
+.v4-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.v4-gallery-card {
+  margin: 0;
+  border-radius: var(--v4-radius-md);
+  border: 1px solid var(--v4-border);
+  background: var(--v4-surface);
+  overflow: hidden;
+  box-shadow: var(--v4-shadow-sm);
+}
+.v4-gallery-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--v4-bg-subtle);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  cursor: zoom-in;
+}
+.v4-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.24s ease;
+}
+.v4-gallery-thumb:hover img {
+  transform: scale(1.03);
+}
+.v4-gallery-card figcaption {
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  color: var(--v4-muted);
+  border-top: 1px solid var(--v4-border);
+}
+
+@media (max-width: 640px) {
+  .v4-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { ARTICLES, ARTICLES_SORTED, type ArticleMeta } from '../../data/articles'
 import { POST_MINUTES } from '../../data/generated-meta'
 import { TAPTAP_PROFILE_URL } from '../../data/links'
-import { DEFAULT_WORKBENCH_GAMES, STATUS_META } from '../../data/workbenchGames'
+import { DEFAULT_WORKBENCH_GAMES, loadWorkbenchGames, STATUS_META } from '../../data/workbenchGames'
 import { getArticleExcerpt } from '../../lib/articleExcerpt'
 import { getTagColors } from '../../lib/blog'
 import type { RemoteStats } from '../../lib/stats'
@@ -169,7 +169,8 @@ function HomeHero({
 }
 
 function ActiveGamesShowcase() {
-  const highlights = DEFAULT_WORKBENCH_GAMES.slice(0, 3)
+  const allGames = loadWorkbenchGames()
+  const highlights = allGames.slice(0, 3)
 
   return (
     <section className="v4-section" aria-labelledby="home-games-title">
@@ -179,7 +180,7 @@ function ActiveGamesShowcase() {
           <h2 id="home-games-title">近期开发与代表作</h2>
         </div>
         <Link to="/projects" className="v4-section-more">
-          查看全部 {DEFAULT_WORKBENCH_GAMES.length} 款作品 →
+          查看全部 {allGames.length} 款作品 →
         </Link>
       </div>
       <div className="v4-games-grid">
@@ -187,6 +188,11 @@ function ActiveGamesShowcase() {
           const st = STATUS_META[game.status]
           return (
             <Link key={game.id} to={`/projects/${game.id}`} className="v4-game-card">
+              {game.coverImage && (
+                <div className="v4-game-cover">
+                  <img src={game.coverImage} alt={`${game.name} 封面`} loading="lazy" />
+                </div>
+              )}
               <div className="v4-game-top">
                 <span className={`wb-badge ${st.className}`}>
                   <span className="wb-dot" />

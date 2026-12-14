@@ -2,13 +2,24 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent 
 import { setPageMeta } from '../lib/seo'
 import {
   DEFAULT_WORKBENCH_GAMES,
+  loadWorkbenchGames,
   STATUS_META,
   WORKBENCH_STORAGE_KEY,
   type GameStatus,
   type WorkbenchGame,
 } from '../data/workbenchGames'
 
-type ActiveTab = 'overview' | 'tables' | 'changelog' | 'notes'
+type ActiveTab = 'overview' | 'gallery' | 'tables' | 'changelog' | 'notes'
+
+interface FetchedGamePreview {
+  source?: 'taptap' | 'itch'
+  url?: string
+  title?: string
+  description?: string
+  coverImage?: string
+  screenshots: string[]
+  warning?: string
+}
 
 const WORKBENCH_EDIT_SESSION_KEY = 'wb_edit_unlocked_v1'
 const WORKBENCH_EDIT_PASS_SHA256 =
@@ -96,17 +107,34 @@ function todayStr() {
   return new Date().toISOString().slice(0, 10)
 }
 
-function loadInitialGames(): WorkbenchGame[] {
-  try {
-    const raw = localStorage.getItem(WORKBENCH_STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed as WorkbenchGame[]
+/** Compress uploaded local image via Canvas so localStorage stays lightweight. */
+function compressImageToDataUrl(file: File, maxDim = 1280): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onerror = () => reject(new Error('读取图片失败'))
+    reader.onload = () => {
+      const img = new Image()
+      img.onerror = () => reject(new Error('图片格式不支持'))
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height))
+        const w = Math.max(1, Math.round(img.width * scale))
+        const h = Math.max(1, Math.round(img.height * scale))
+        const canvas = document.createElement('canvas')
+        canvas.width = w
+        canvas.height = h
+        const ctx = canvas.getContext('2d')
+        if (!ctx) {
+          resolve(String(reader.result))
+          return
+        }
+        ctx.drawImage(img, 0, 0, w, h)
+        const webp = canvas.toDataURL('image/webp', 0.84)
+        resolve(webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.84))
+      }
+      img.src = String(reader.result)
     }
-  } catch {
-    // Fallback to built-in projects
-  }
-  return structuredClone(DEFAULT_WORKBENCH_GAMES)
+    reader.readAsDataURL(file)
+  })
 }
 
 interface GameFormState {
@@ -147,8 +175,8 @@ export default function WorkbenchPage() {
   const [authError, setAuthError] = useState<string | null>(null)
   const [verifying, setVerifying] = useState(false)
 
-  const [games, setGames] = useState<WorkbenchGame[]>(loadInitialGames)
-  const [selectedId, setSelectedId] = useState<string>(() => loadInitialGames()[0]?.id ?? '')
+  const [games, setGames] = useState<WorkbenchGame[]>(loadWorkbenchGames)
+  const [selectedId, setSelectedId] = useState<string>(() => loadWorkbenchGames()[0]?.id ?? '')
   const [activeTab, setActiveTab] = useState<ActiveTab>('overview')
   const [filterStatus, setFilterStatus] = useState<'all' | GameStatus>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -171,11 +199,21 @@ export default function WorkbenchPage() {
   const [todoText, setTodoText] = useState('')
   const [rowDrafts, setRowDrafts] = useState<Record<string, string[]>>({})
 
+  const [scrapeUrl, setScrapeUrl] = useState('')
+  const [scraping, setScraping] = useState(false)
+  const [scrapeError, setScrapeError] = useState<string | null>(null)
+  const [scrapedPreview, setScrapedPreview] = useState<FetchedGamePreview | null>(null)
+  const [shotUrl, setShotUrl] = useState('')
+  const [shotCaption, setShotCaption] = useState('')
+  const [uploadingShot, setUploadingShot] = useState(false)
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
+
   const importRef = useRef<HTMLInputElement>(null)
+  const shotFileRef = useRef<HTMLInputElement>(null)
   const toastTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
-    setPageMeta('游戏开发数据工作台 - 萌神小天', '独立游戏项目档案、数值系统表、版本迭代日志与设计笔记')
+    setPageMeta('游戏开发数据工作台 - 萌神小天', '独立游戏项目档案、画面画廊、数值系统表、版本迭代日志与设计笔记')
   }, [])
 
   useEffect(() => {
@@ -185,6 +223,15 @@ export default function WorkbenchPage() {
       // Ignore storage quota errors
     }
   }, [games])
+
+  useEffect(() => {
+    if (!lightboxSrc) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxSrc(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxSrc])
 
   function notify(msg: string) {
     setToast(msg)
@@ -336,6 +383,7 @@ export default function WorkbenchPage() {
         tags,
         localPath: gameForm.localPath.trim(),
         previewUrl: gameForm.previewUrl.trim(),
+        screenshots: [],
         pitch: gameForm.pitch.trim(),
         updatedAt: todayStr(),
         metrics: [],
@@ -443,6 +491,115 @@ export default function WorkbenchPage() {
     setTodoText('')
   }
 
+  async function handleFetchGamePage(e: FormEvent) {
+    e.preventDefault()
+    if (!requireEdit()) return
+    const target = (scrapeUrl || selectedGame?.previewUrl || '').trim()
+    if (!target) {
+      setScrapeError('请先输入 TapTap 或 itch.io 游戏页面链接')
+      return
+    }
+    setScraping(true)
+    setScrapeError(null)
+    setScrapedPreview(null)
+    try {
+      const resp = await fetch(`/api/fetch-game?url=${encodeURIComponent(target)}`)
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`)
+      }
+      const data = await resp.json()
+      if (!data?.ok) {
+        setScrapeError(data?.error || '抓取失败，目标站点可能触发防爬验证。')
+        return
+      }
+      setScrapedPreview({
+        source: data.source,
+        url: data.url || target,
+        title: data.title,
+        description: data.description,
+        coverImage: data.coverImage,
+        screenshots: Array.isArray(data.screenshots) ? data.screenshots : [],
+        warning: data.warning,
+      })
+      notify('抓取完成，请确认后应用到当前作品')
+    } catch {
+      setScrapeError(
+        '无法连接到 /api/fetch-game（本地 Vite 开发模式下需通过 Vercel 部署或 vercel dev 运行；你也可以直接贴图链接或本地上传截图）。',
+      )
+    } finally {
+      setScraping(false)
+    }
+  }
+
+  function handleApplyScrapedVisuals(includeText: boolean) {
+    if (!requireEdit() || !scrapedPreview || !selectedGame) return
+    updateSelectedGame((g) => {
+      const existing = g.screenshots ?? []
+      const existingUrls = new Set(existing.map((s) => s.url))
+      const incoming = scrapedPreview.screenshots
+        .filter((url) => url && !existingUrls.has(url))
+        .map((url, idx) => ({
+          url,
+          caption: `${scrapedPreview.source === 'taptap' ? 'TapTap' : 'itch.io'} 抓取画面 ${existing.length + idx + 1}`,
+        }))
+      return {
+        ...g,
+        coverImage: scrapedPreview.coverImage || g.coverImage,
+        screenshots: [...existing, ...incoming],
+        previewUrl: scrapedPreview.url || g.previewUrl,
+        pitch: includeText && scrapedPreview.description ? scrapedPreview.description : g.pitch,
+      }
+    })
+    notify(includeText ? '已应用抓取的封面、画面与简介' : '已应用抓取的封面与画面')
+  }
+
+  function handleAddShotByUrl(e: FormEvent) {
+    e.preventDefault()
+    if (!requireEdit()) return
+    const url = shotUrl.trim()
+    if (!url) return
+    updateSelectedGame((g) => {
+      const nextShots = [...(g.screenshots ?? []), { url, caption: shotCaption.trim() || undefined }]
+      return {
+        ...g,
+        coverImage: g.coverImage || url,
+        screenshots: nextShots,
+      }
+    })
+    setShotUrl('')
+    setShotCaption('')
+    notify('已添加游戏画面')
+  }
+
+  async function handleUploadLocalShot(e: ChangeEvent<HTMLInputElement>) {
+    if (!requireEdit()) {
+      e.target.value = ''
+      return
+    }
+    const files = Array.from(e.target.files ?? [])
+    if (files.length === 0) return
+    setUploadingShot(true)
+    try {
+      const added: { url: string; caption?: string }[] = []
+      for (const file of files.slice(0, 6)) {
+        const dataUrl = await compressImageToDataUrl(file)
+        const baseName = file.name.replace(/\.[^.]+$/, '')
+        added.push({ url: dataUrl, caption: baseName })
+      }
+      updateSelectedGame((g) => ({
+        ...g,
+        coverImage: g.coverImage || added[0]?.url,
+        screenshots: [...(g.screenshots ?? []), ...added],
+      }))
+      notify(`已上传 ${added.length} 张本地画面`)
+    } catch {
+      window.alert('图片处理失败，请选择常规 PNG/JPG/WebP 图片文件。')
+    } finally {
+      setUploadingShot(false)
+      e.target.value = ''
+    }
+  }
+
   function handleExportJson() {
     const blob = new Blob([JSON.stringify(games, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -525,8 +682,8 @@ export default function WorkbenchPage() {
           <h1 className="wb-heading">游戏开发数据工作台</h1>
           <p className="wb-subtitle">
             {editUnlocked
-              ? '编辑模式已解锁：所有新增、修改与笔记将自动保存在本地浏览器。'
-              : '当前为只读浏览模式，可自由查阅全部项目数据；如需编辑或新增内容请先输入密码解锁。'}
+              ? '编辑模式已解锁：所有新增、修改、抓取的画面与笔记将自动保存在本地浏览器。'
+              : '当前为只读浏览模式，可自由查阅全部项目数据与画面画廊；如需编辑或抓取链接请先解锁。'}
           </p>
         </div>
         <div className="wb-toolbar">
@@ -636,7 +793,12 @@ export default function WorkbenchPage() {
                     key={g.id}
                     type="button"
                     className={`wb-game-item ${isSelected ? 'is-active' : ''}`}
-                    onClick={() => setSelectedId(g.id)}
+                    onClick={() => {
+                      setSelectedId(g.id)
+                      setScrapeUrl(g.previewUrl ?? '')
+                      setScrapeError(null)
+                      setScrapedPreview(null)
+                    }}
                   >
                     <div className="wb-game-item-top">
                       <span className="wb-game-item-name">{g.name}</span>
@@ -754,6 +916,20 @@ export default function WorkbenchPage() {
                 <button
                   type="button"
                   role="tab"
+                  aria-selected={activeTab === 'gallery'}
+                  className={`wb-tab ${activeTab === 'gallery' ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setActiveTab('gallery')
+                    setScrapeUrl(selectedGame.previewUrl ?? '')
+                    setScrapeError(null)
+                    setScrapedPreview(null)
+                  }}
+                >
+                  画面画廊与抓取 ({selectedGame.screenshots?.length ?? 0})
+                </button>
+                <button
+                  type="button"
+                  role="tab"
                   aria-selected={activeTab === 'tables'}
                   className={`wb-tab ${activeTab === 'tables' ? 'is-active' : ''}`}
                   onClick={() => setActiveTab('tables')}
@@ -845,6 +1021,225 @@ export default function WorkbenchPage() {
                       <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
                         + 添加指标
                       </button>
+                    </form>
+                  )}
+                </div>
+              )}
+
+              {activeTab === 'gallery' && (
+                <div className="wb-card">
+                  <div className="wb-section-head">
+                    <h3 className="wb-section-title">游戏封面、实机画面与链接抓取</h3>
+                    <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
+                      点击图片可放大预览 · 同步展示到作品详情页与首页卡片
+                    </span>
+                  </div>
+
+                  {editUnlocked && (
+                    <div className="wb-scraper-box">
+                      <form className="wb-scraper-bar" onSubmit={handleFetchGamePage}>
+                        <input
+                          className="wb-input"
+                          style={{ flex: 1, minWidth: 240 }}
+                          type="url"
+                          value={scrapeUrl}
+                          onChange={(e) => setScrapeUrl(e.target.value)}
+                          placeholder="粘贴 TapTap (taptap.cn/app/...) 或 itch.io 游戏页面链接..."
+                        />
+                        <button
+                          type="submit"
+                          className="wb-btn wb-btn-primary wb-btn-sm"
+                          disabled={scraping}
+                        >
+                          {scraping ? '抓取中...' : '🔗 一键抓取页面与画面'}
+                        </button>
+                      </form>
+
+                      {scrapeError && (
+                        <p
+                          style={{ fontSize: 12.5, color: 'var(--c-red)', margin: '8px 0 0' }}
+                          role="alert"
+                        >
+                          {scrapeError}
+                        </p>
+                      )}
+
+                      {scrapedPreview && (
+                        <div className="wb-scraper-preview">
+                          <div className="wb-scraper-meta">
+                            {scrapedPreview.title && (
+                              <div>
+                                <strong>抓取标题：</strong>
+                                {scrapedPreview.title}
+                              </div>
+                            )}
+                            {scrapedPreview.description && (
+                              <div>
+                                <strong>抓取简介：</strong>
+                                {scrapedPreview.description}
+                              </div>
+                            )}
+                            {scrapedPreview.warning && (
+                              <div style={{ color: 'var(--c-amber)', marginTop: 4 }}>
+                                提示：{scrapedPreview.warning}
+                              </div>
+                            )}
+                          </div>
+                          {scrapedPreview.screenshots.length > 0 && (
+                            <div className="wb-scraper-thumbs">
+                              {scrapedPreview.screenshots.map((url, idx) => (
+                                <div key={`${url}-${idx}`} className="wb-scraper-thumb">
+                                  <img src={url} alt={`抓取画面 ${idx + 1}`} loading="lazy" />
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                          <div className="wb-toolbar">
+                            <button
+                              type="button"
+                              className="wb-btn wb-btn-primary wb-btn-sm"
+                              onClick={() => handleApplyScrapedVisuals(false)}
+                            >
+                              应用封面与 {scrapedPreview.screenshots.length} 张画面
+                            </button>
+                            {scrapedPreview.description && (
+                              <button
+                                type="button"
+                                className="wb-btn wb-btn-sm"
+                                onClick={() => handleApplyScrapedVisuals(true)}
+                              >
+                                同时覆盖游戏简介
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="wb-btn wb-btn-sm"
+                              onClick={() => setScrapedPreview(null)}
+                            >
+                              关闭预览
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {(selectedGame.screenshots?.length ?? 0) === 0 ? (
+                    <div className="wb-empty">
+                      暂无游戏画面。
+                      {editUnlocked
+                        ? '可在上方一键抓取 TapTap / itch.io，或在下方粘贴图片链接 / 上传本地截图。'
+                        : '解锁编辑模式后可抓取或上传游戏画面。'}
+                    </div>
+                  ) : (
+                    <div className="wb-gallery-grid">
+                      {(selectedGame.screenshots ?? []).map((shot, idx) => {
+                        const isCover = selectedGame.coverImage === shot.url
+                        return (
+                          <div
+                            key={`${shot.url}-${idx}`}
+                            className={`wb-shot-card ${isCover ? 'is-cover' : ''}`}
+                          >
+                            <button
+                              type="button"
+                              className="wb-shot-img-btn"
+                              onClick={() => setLightboxSrc(shot.url)}
+                              title="点击查看大图"
+                            >
+                              <img
+                                src={shot.url}
+                                alt={shot.caption || `${selectedGame.name} 画面 ${idx + 1}`}
+                                loading="lazy"
+                              />
+                            </button>
+                            <div className="wb-shot-foot">
+                              <div className="wb-shot-caption">
+                                {shot.caption || `画面 #${idx + 1}`}
+                              </div>
+                              <div className="wb-shot-actions">
+                                {isCover ? (
+                                  <span className="wb-cover-tag">★ 当前封面</span>
+                                ) : editUnlocked ? (
+                                  <button
+                                    type="button"
+                                    className="wb-btn wb-btn-sm"
+                                    onClick={() => {
+                                      updateSelectedGame((g) => ({ ...g, coverImage: shot.url }))
+                                      notify('已设为作品封面')
+                                    }}
+                                  >
+                                    设为封面
+                                  </button>
+                                ) : (
+                                  <span />
+                                )}
+                                {editUnlocked && (
+                                  <button
+                                    type="button"
+                                    className="wb-icon-del"
+                                    title="删除此画面"
+                                    onClick={() =>
+                                      updateSelectedGame((g) => {
+                                        const remaining = (g.screenshots ?? []).filter(
+                                          (_, i) => i !== idx,
+                                        )
+                                        return {
+                                          ...g,
+                                          screenshots: remaining,
+                                          coverImage:
+                                            g.coverImage === shot.url
+                                              ? remaining[0]?.url
+                                              : g.coverImage,
+                                        }
+                                      })
+                                    }
+                                  >
+                                    ✕
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+
+                  {editUnlocked && (
+                    <form className="wb-inline-form" onSubmit={handleAddShotByUrl}>
+                      <input
+                        className="wb-input"
+                        style={{ flex: 2, minWidth: 200 }}
+                        placeholder="粘贴图片链接（https://... 或 /games/...）"
+                        value={shotUrl}
+                        onChange={(e) => setShotUrl(e.target.value)}
+                      />
+                      <input
+                        className="wb-input"
+                        style={{ flex: 1, minWidth: 130 }}
+                        placeholder="画面说明（可选）"
+                        value={shotCaption}
+                        onChange={(e) => setShotCaption(e.target.value)}
+                      />
+                      <button type="submit" className="wb-btn wb-btn-primary wb-btn-sm">
+                        + 添加图片链接
+                      </button>
+                      <button
+                        type="button"
+                        className="wb-btn wb-btn-sm"
+                        disabled={uploadingShot}
+                        onClick={() => shotFileRef.current?.click()}
+                      >
+                        {uploadingShot ? '压缩上传中...' : '📁 上传本地截图'}
+                      </button>
+                      <input
+                        ref={shotFileRef}
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        style={{ display: 'none' }}
+                        onChange={handleUploadLocalShot}
+                      />
                     </form>
                   )}
                 </div>
@@ -1193,7 +1588,7 @@ export default function WorkbenchPage() {
           <div className="wb-modal" role="dialog" aria-modal="true" style={{ maxWidth: 420 }}>
             <h2>解锁编辑模式</h2>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginBottom: 14 }}>
-              浏览工作台无需密码；输入管理员密码后可新增、编辑、删除游戏数据与笔记。
+              浏览工作台无需密码；输入管理员密码后可新增、编辑、抓取游戏画面与笔记。
             </p>
             <form onSubmit={handleUnlockEdit}>
               <div className="wb-field">
@@ -1320,7 +1715,7 @@ export default function WorkbenchPage() {
                   className="wb-input"
                   value={gameForm.previewUrl}
                   onChange={(e) => setGameForm({ ...gameForm, previewUrl: e.target.value })}
-                  placeholder="https://maker.taptap.cn/app/..."
+                  placeholder="https://www.taptap.cn/app/..."
                 />
               </div>
               <div className="wb-field">
@@ -1386,6 +1781,29 @@ export default function WorkbenchPage() {
               </div>
             </form>
           </div>
+        </div>
+      )}
+
+      {lightboxSrc && (
+        <div
+          className="v4-lightbox"
+          onClick={() => setLightboxSrc(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <button
+            type="button"
+            className="v4-lightbox-close"
+            onClick={() => setLightboxSrc(null)}
+            aria-label="关闭大图预览"
+          >
+            ×
+          </button>
+          <img
+            src={lightboxSrc}
+            alt="游戏画面放大预览"
+            onClick={(e) => e.stopPropagation()}
+          />
         </div>
       )}
 

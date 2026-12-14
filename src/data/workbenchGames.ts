@@ -25,6 +25,11 @@ export interface GameTodo {
   done: boolean
 }
 
+export interface GameScreenshot {
+  url: string
+  caption?: string
+}
+
 export interface WorkbenchGame {
   id: string
   name: string
@@ -34,6 +39,8 @@ export interface WorkbenchGame {
   tags: string[]
   localPath?: string
   previewUrl?: string
+  coverImage?: string
+  screenshots?: GameScreenshot[]
   pitch: string
   updatedAt: string
   metrics: GameMetric[]
@@ -60,6 +67,13 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'active',
     version: 'v22.12',
     tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃', '16激励广告位'],
+    coverImage: '/games/core-train/bg_depot_header.png',
+    screenshots: [
+      { url: '/games/core-train/bg_depot_header.png', caption: '蒸汽列车车站编组横幅' },
+      { url: '/games/core-train/sprite_drill_loco.png', caption: '蒸汽钻头机车主体美术' },
+      { url: '/games/core-train/sprite_rock_magma.png', caption: '地心熔岩岩层与钻探目标' },
+      { url: '/games/core-train/ui_quest_banner.png', caption: '蒸汽朋克任务指令横幅' },
+    ],
     pitch:
       '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星、16处真实激励视频广告位与 TapTap 全服三榜。',
     updatedAt: '2026-12-14',
@@ -329,3 +343,26 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     notes: '可重点记录帧率优化、AI 状态机与对象池等客户端技术亮点。',
   },
 ]
+
+export function loadWorkbenchGames(): WorkbenchGame[] {
+  try {
+    const raw = localStorage.getItem(WORKBENCH_STORAGE_KEY)
+    if (!raw) return structuredClone(DEFAULT_WORKBENCH_GAMES)
+    const parsed = JSON.parse(raw)
+    if (Array.isArray(parsed) && parsed.length > 0) {
+      const defaultById = new Map(DEFAULT_WORKBENCH_GAMES.map((g) => [g.id, g]))
+      return (parsed as WorkbenchGame[]).map((game) => {
+        const fallback = defaultById.get(game.id)
+        const hasScreenshots = Array.isArray(game.screenshots) && game.screenshots.length > 0
+        return {
+          ...game,
+          coverImage: game.coverImage || fallback?.coverImage,
+          screenshots: hasScreenshots ? game.screenshots : fallback?.screenshots ?? [],
+        }
+      })
+    }
+  } catch {
+    /* ignore storage errors */
+  }
+  return structuredClone(DEFAULT_WORKBENCH_GAMES)
+}

@@ -1,33 +1,17 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
-import {
-  DEFAULT_WORKBENCH_GAMES,
-  STATUS_META,
-  WORKBENCH_STORAGE_KEY,
-  type WorkbenchGame,
-} from '../data/workbenchGames'
-
-function loadAllGames(): WorkbenchGame[] {
-  try {
-    const raw = localStorage.getItem(WORKBENCH_STORAGE_KEY)
-    if (!raw) return DEFAULT_WORKBENCH_GAMES
-    const parsed = JSON.parse(raw)
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed as WorkbenchGame[]
-  } catch {
-    /* ignore storage errors */
-  }
-  return DEFAULT_WORKBENCH_GAMES
-}
+import { loadWorkbenchGames, STATUS_META } from '../data/workbenchGames'
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const games = useMemo(() => loadAllGames(), [])
+  const games = useMemo(() => loadWorkbenchGames(), [])
   const currentIndex = games.findIndex((g) => g.id === id)
   const game = currentIndex >= 0 ? games[currentIndex] : null
   const prevGame = currentIndex > 0 ? games[currentIndex - 1] : null
   const nextGame =
     currentIndex >= 0 && currentIndex < games.length - 1 ? games[currentIndex + 1] : null
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null)
 
   useEffect(() => {
     if (game) {
@@ -36,6 +20,15 @@ export default function ProjectDetailPage() {
       setPageMeta('未找到作品 - 萌神小天')
     }
   }, [game])
+
+  useEffect(() => {
+    if (!lightboxSrc) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxSrc(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxSrc])
 
   if (!game) {
     return (
@@ -51,6 +44,7 @@ export default function ProjectDetailPage() {
   }
 
   const st = STATUS_META[game.status]
+  const screenshots = game.screenshots ?? []
 
   return (
     <main className="v4-detail-page" id="mainContent">
@@ -61,6 +55,21 @@ export default function ProjectDetailPage() {
       </nav>
 
       <header className="v4-detail-hero">
+        {game.coverImage && (
+          <div
+            className="v4-detail-cover"
+            onClick={() => setLightboxSrc(game.coverImage ?? null)}
+            role="button"
+            tabIndex={0}
+            aria-label="点击查看大图"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') setLightboxSrc(game.coverImage ?? null)
+            }}
+          >
+            <img src={game.coverImage} alt={`${game.name} 封面图`} />
+          </div>
+        )}
+
         <div className="v4-detail-badges">
           <span className={`wb-badge ${st.className}`}>
             <span className="wb-dot" />
@@ -98,6 +107,32 @@ export default function ProjectDetailPage() {
           </Link>
         </div>
       </header>
+
+      {screenshots.length > 0 && (
+        <section className="v4-detail-section" aria-labelledby="detail-gallery-title">
+          <span className="v4-kicker">VISUAL GALLERY</span>
+          <h2 id="detail-gallery-title">游戏画面与美术素材</h2>
+          <div className="v4-gallery-grid">
+            {screenshots.map((shot, idx) => (
+              <figure key={`${shot.url}-${idx}`} className="v4-gallery-card">
+                <button
+                  type="button"
+                  className="v4-gallery-thumb"
+                  onClick={() => setLightboxSrc(shot.url)}
+                  aria-label={`查看大图：${shot.caption || `${game.name} 截图 ${idx + 1}`}`}
+                >
+                  <img
+                    src={shot.url}
+                    alt={shot.caption || `${game.name} 画面 ${idx + 1}`}
+                    loading="lazy"
+                  />
+                </button>
+                {shot.caption && <figcaption>{shot.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
 
       {game.metrics.length > 0 && (
         <section className="v4-detail-section" aria-labelledby="detail-metrics-title">
@@ -196,6 +231,24 @@ export default function ProjectDetailPage() {
           <span />
         )}
       </nav>
+
+      {lightboxSrc && (
+        <div className="v4-lightbox" onClick={() => setLightboxSrc(null)} role="dialog" aria-modal="true">
+          <button
+            type="button"
+            className="v4-lightbox-close"
+            onClick={() => setLightboxSrc(null)}
+            aria-label="关闭大图预览"
+          >
+            ×
+          </button>
+          <img
+            src={lightboxSrc}
+            alt="游戏画面放大预览"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
     </main>
   )
 }

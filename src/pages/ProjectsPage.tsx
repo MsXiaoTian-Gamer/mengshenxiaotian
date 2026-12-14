@@ -2,25 +2,26 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
 import {
-  DEFAULT_WORKBENCH_GAMES,
+  loadWorkbenchGames,
   STATUS_META,
   type GameStatus,
 } from '../data/workbenchGames'
 
 export default function ProjectsPage() {
   const [filter, setFilter] = useState<'all' | GameStatus>('all')
+  const allGames = useMemo(() => loadWorkbenchGames(), [])
 
   useEffect(() => {
     setPageMeta('项目作品 - 萌神小天', '独立游戏、TapTap Maker 作品与 Unity 6 客户端工程项目')
   }, [])
 
   const games = useMemo(() => {
-    if (filter === 'all') return DEFAULT_WORKBENCH_GAMES
-    return DEFAULT_WORKBENCH_GAMES.filter((g) => g.status === filter)
-  }, [filter])
+    if (filter === 'all') return allGames
+    return allGames.filter((g) => g.status === filter)
+  }, [allGames, filter])
 
-  const publishedCount = DEFAULT_WORKBENCH_GAMES.filter((g) => g.status === 'published').length
-  const activeCount = DEFAULT_WORKBENCH_GAMES.filter(
+  const publishedCount = allGames.filter((g) => g.status === 'published').length
+  const activeCount = allGames.filter(
     (g) => g.status === 'active' || g.status === 'polishing',
   ).length
 
@@ -41,7 +42,7 @@ export default function ProjectsPage() {
 
       <div className="projects-overview" aria-label="项目概览">
         <span>
-          <strong>{String(DEFAULT_WORKBENCH_GAMES.length + 1).padStart(2, '0')}</strong> 个收录项目
+          <strong>{String(allGames.length + 1).padStart(2, '0')}</strong> 个收录项目
         </span>
         <span>
           <strong>{activeCount}</strong> 款开发 / 打磨中
@@ -76,6 +77,11 @@ export default function ProjectsPage() {
               key={game.id}
               className={`project-card ${isFeatured ? 'project-card-featured' : ''}`}
             >
+              {game.coverImage && (
+                <Link to={`/projects/${game.id}`} className="v4-card-cover-wrap">
+                  <img src={game.coverImage} alt={`${game.name} 封面`} loading="lazy" />
+                </Link>
+              )}
               <div className="project-card-toprow">
                 <span className={`wb-badge ${st.className}`}>
                   <span className="wb-dot" />
