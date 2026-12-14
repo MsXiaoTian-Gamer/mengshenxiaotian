@@ -194,9 +194,9 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'polishing',
     version: 'v5.0+',
     tags: ['3D肉鸽', '幸存者', '硬表面机甲', 'Blender'],
-    coverImage: '/games/covers/survivor-3d.svg',
+    coverImage: '/games/survivor-3d/showcase.png',
     screenshots: [
-      { url: '/games/covers/survivor-3d.svg', caption: '星核清道夫 · 概念封面（可在工作台替换为实机截图）' },
+      { url: '/games/survivor-3d/showcase.png', caption: '星核清道夫 · 超大弹幕横扫虫群实机画面' },
     ],
     pitch:
       '3D 机甲题材肉鸽幸存者，配备 6 台 Blender 硬表面旗舰机甲模型。当前阶段专注整体画面质感、光照材质与战斗特效升级。',
@@ -263,9 +263,9 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'polishing',
     version: 'v1.x',
     tags: ['下落方块', '策略防线', '休闲'],
-    coverImage: '/games/covers/stack-defense.svg',
+    coverImage: '/games/stack-defense/showcase.png',
     screenshots: [
-      { url: '/games/covers/stack-defense.svg', caption: '叠垒防线 · 概念封面（可在工作台替换为实机截图）' },
+      { url: '/games/stack-defense/showcase.png', caption: '叠垒防线 · 双路守城与兵种配队实机画面' },
     ],
     pitch:
       '下落方块结合防线构筑的休闲策略游戏。已针对真机（Redmi K80 Pro）完成匀速慢降手感与底部可视区适配。',
@@ -374,9 +374,9 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'published',
     version: 'v1.0',
     tags: ['休闲模拟', '刮刮乐', '收集图鉴', '猫猫'],
-    coverImage: '/games/covers/cat-scratch.svg',
+    coverImage: '/games/cat-scratch/showcase.png',
     screenshots: [
-      { url: '/games/covers/cat-scratch.svg', caption: '猫猫刮刮乐 · 概念封面（可在工作台上传实机截图替换）' },
+      { url: '/games/cat-scratch/showcase.png', caption: '猫猫刮刮乐 · 票柜与刮卡中奖实机画面' },
     ],
     pitch:
       '轻松治愈的模拟经营向刮刮乐小游戏（CAT LUCK ARCADE）。包含猫猫票柜、多档刮刮乐票种（猫爪零钱、猫爪风铃、贝壳心愿、气球派对、糖果三重奏等）、图鉴与猫窝收集、称号任务与全服排行榜。',
@@ -403,11 +403,19 @@ export function loadWorkbenchGames(): WorkbenchGame[] {
       const defaultById = new Map(DEFAULT_WORKBENCH_GAMES.map((g) => [g.id, g]))
       const hydrated = (parsed as WorkbenchGame[]).map((game) => {
         const fallback = defaultById.get(game.id)
-        const hasScreenshots = Array.isArray(game.screenshots) && game.screenshots.length > 0
+        const isPlaceholderCover = Boolean(game.coverImage?.startsWith('/games/covers/'))
+        const hasRealShots =
+          Array.isArray(game.screenshots) &&
+          game.screenshots.length > 0 &&
+          !game.screenshots.every((s) => s.url.startsWith('/games/covers/'))
         return {
           ...game,
-          coverImage: game.coverImage || fallback?.coverImage,
-          screenshots: hasScreenshots ? game.screenshots : fallback?.screenshots ?? [],
+          coverImage:
+            !game.coverImage ||
+            (isPlaceholderCover && fallback?.coverImage && !fallback.coverImage.startsWith('/games/covers/'))
+              ? fallback?.coverImage
+              : game.coverImage,
+          screenshots: hasRealShots ? game.screenshots : fallback?.screenshots ?? [],
         }
       })
       const existingIds = new Set(hydrated.map((g) => g.id))
