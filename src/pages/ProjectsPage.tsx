@@ -1,20 +1,156 @@
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
-import { useEffect } from 'react'
 import { ARTICLES_SORTED } from '../data/articles'
+import {
+  DEFAULT_WORKBENCH_GAMES,
+  STATUS_META,
+  type GameStatus,
+} from '../data/workbenchGames'
 
 export default function ProjectsPage() {
-  useEffect(() => { setPageMeta('项目作品 - 萌神小天', '独立游戏、TapMaker 作品与 Unity 算法可视化项目') }, [])
+  const [filter, setFilter] = useState<'all' | GameStatus>('all')
+
+  useEffect(() => {
+    setPageMeta('项目作品 - 萌神小天', '独立游戏、TapTap Maker 作品与 Unity 6 客户端工程项目')
+  }, [])
+
   const latestUpdate = ARTICLES_SORTED[0]
-  return <main className="projects-page" id="mainContent">
-    <p className="projects-kicker">PROJECTS / WORKLOG</p>
-    <h1>从一个想法，到一款能玩的游戏。</h1>
-    <p className="projects-intro">这里记录独立游戏、TapMaker 实验和 Unity 技术 Demo。每个项目都附有试玩、源码或开发记录。</p>
-    <div className="projects-overview" aria-label="项目概览"><span><strong>03</strong> 个代表项目</span><span><strong>Unity + TapMaker</strong> 创作工具</span><span><strong>持续更新</strong> 从原型到发布</span></div>
-    <div className="project-grid">
-      <article className="project-card"><span className="project-status">持续更新 · 已发布</span><h2>Tiny Pet Sand Wars</h2><p>轻量快节奏的俯视角肉鸽生存射击游戏，记录从玩法原型到发布迭代的完整过程。</p><div className="project-tags"><span>Unity</span><span>独立游戏</span><span>WebGL</span></div><ol className="project-timeline"><li>玩法原型与核心循环</li><li>武器、成就和地图系统</li><li>itch.io / TapTap 发布迭代</li></ol><div><a href="https://msxiaotian.itch.io/tiny-pet-sand-wars" target="_blank" rel="noopener noreferrer">itch.io 试玩 ↗</a><Link to="/archive">查看开发日志 →</Link></div></article>
-      <article className="project-card project-card-featured"><span className="project-status">TapMaker · 已发布并持续更新</span><div className="project-card-index">PROJECT 03 / 2026</div><h2>《百万粉主播》</h2><p>用 TapMaker 完成的像素风放置经营游戏。从主播首播到登上星途舞台，持续打磨成长目标、粉丝养成与移动端体验。</p><div className="project-tags"><span>TapMaker</span><span>像素风</span><span>放置经营</span></div><ol className="project-timeline"><li>首作上线，记录无代码游戏创作流程</li><li>加入星途企划、粉丝团成长与挑战</li><li>持续优化成长节奏和移动端交互</li></ol><div><a href="https://www.taptap.cn/app/976057" target="_blank" rel="noopener noreferrer">TapTap 试玩 ↗</a><Link to={'/post/' + latestUpdate.slug}>阅读最近更新 →</Link></div></article>
-      <article className="project-card"><span className="project-status">开源 Demo · 已完成</span><h2>PathFinding 可视化</h2><p>在 Unity 网格中可视化 DFS、BFS、最短路径回溯和迷宫生成算法。</p><div className="project-tags"><span>Unity 6</span><span>C#</span><span>算法</span></div><ol className="project-timeline"><li>运行时网格与迷宫生成</li><li>DFS / BFS 搜索动画</li><li>开源并配套技术文章</li></ol><div><a href="https://github.com/MsXiaoTian-Gamer/PathFinding-A-Unity-Grid-Pathfinding-Algorithm-Visualizer" target="_blank" rel="noopener noreferrer">GitHub 源码 ↗</a><Link to="/post/2026-09-11-PathFinding-Unity-网格寻路算法可视化">阅读项目文章 →</Link></div></article>
-    </div>
-  </main>
+
+  const games = useMemo(() => {
+    if (filter === 'all') return DEFAULT_WORKBENCH_GAMES
+    return DEFAULT_WORKBENCH_GAMES.filter((g) => g.status === filter)
+  }, [filter])
+
+  const publishedCount = DEFAULT_WORKBENCH_GAMES.filter((g) => g.status === 'published').length
+  const activeCount = DEFAULT_WORKBENCH_GAMES.filter(
+    (g) => g.status === 'active' || g.status === 'polishing',
+  ).length
+
+  return (
+    <main className="projects-page" id="mainContent">
+      <div className="projects-hero-head">
+        <div>
+          <p className="projects-kicker">PROJECTS / GAME PORTFOLIO</p>
+          <h1>从一个想法，到一款能玩的游戏。</h1>
+          <p className="projects-intro">
+            这里集中展示独立游戏作品、TapTap Maker 实时迭代项目与 Unity 6 客户端工程 Demo。详细数值表与版本迭代收录在数据工作台中。
+          </p>
+        </div>
+        <Link to="/workbench" className="wb-btn wb-btn-primary">
+          🧰 进入游戏数据工作台 →
+        </Link>
+      </div>
+
+      <div className="projects-overview" aria-label="项目概览">
+        <span>
+          <strong>{String(DEFAULT_WORKBENCH_GAMES.length + 1).padStart(2, '0')}</strong> 个收录项目
+        </span>
+        <span>
+          <strong>{activeCount}</strong> 款开发 / 打磨中
+        </span>
+        <span>
+          <strong>{publishedCount}</strong> 款已上线发布
+        </span>
+        <span>
+          <strong>Unity 6 + TapTap Maker</strong> 双引擎创作
+        </span>
+      </div>
+
+      <div className="projects-filter-bar" role="tablist" aria-label="按状态筛选项目">
+        {(['all', 'active', 'polishing', 'published'] as const).map((st) => (
+          <button
+            key={st}
+            type="button"
+            className={`wb-pill ${filter === st ? 'is-active' : ''}`}
+            onClick={() => setFilter(st)}
+          >
+            {st === 'all' ? '全部作品' : STATUS_META[st].label}
+          </button>
+        ))}
+      </div>
+
+      <div className="project-grid">
+        {games.map((game, idx) => {
+          const st = STATUS_META[game.status]
+          const isFeatured = idx === 0 && filter === 'all'
+          return (
+            <article
+              key={game.id}
+              className={`project-card ${isFeatured ? 'project-card-featured' : ''}`}
+            >
+              <div className="project-card-toprow">
+                <span className={`wb-badge ${st.className}`}>
+                  <span className="wb-dot" />
+                  {st.label}
+                </span>
+                <span className="wb-ver-chip">{game.version}</span>
+              </div>
+              <h2>{game.name}</h2>
+              <p>{game.pitch}</p>
+              <div className="project-tags">
+                <span>{game.engine}</span>
+                {game.tags.slice(0, 3).map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+              </div>
+              {game.metrics.length > 0 && (
+                <ol className="project-timeline">
+                  {game.metrics.slice(0, 3).map((m) => (
+                    <li key={m.key}>
+                      <strong>{m.key}</strong>：{m.value}
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <div className="project-card-actions">
+                {game.previewUrl ? (
+                  <a href={game.previewUrl} target="_blank" rel="noopener noreferrer">
+                    立即试玩 ↗
+                  </a>
+                ) : (
+                  <Link to="/workbench">查看开发数据 →</Link>
+                )}
+                {latestUpdate && <Link to={`/post/${latestUpdate.slug}`}>最近开发手记 →</Link>}
+              </div>
+            </article>
+          )
+        })}
+
+        {filter === 'all' && (
+          <article className="project-card">
+            <div className="project-card-toprow">
+              <span className="wb-badge wb-status-published">
+                <span className="wb-dot" />
+                开源 Demo
+              </span>
+              <span className="wb-ver-chip">Unity 6</span>
+            </div>
+            <h2>PathFinding 可视化</h2>
+            <p>在 Unity 网格中可视化 DFS、BFS、最短路径回溯和迷宫生成算法。</p>
+            <div className="project-tags">
+              <span>Unity 6</span>
+              <span>C#</span>
+              <span>算法可视化</span>
+            </div>
+            <ol className="project-timeline">
+              <li>运行时网格与迷宫生成</li>
+              <li>DFS / BFS 搜索动画</li>
+              <li>开源并配套技术文章</li>
+            </ol>
+            <div className="project-card-actions">
+              <a
+                href="https://github.com/MsXiaoTian-Gamer/PathFinding-A-Unity-Grid-Pathfinding-Algorithm-Visualizer"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub 源码 ↗
+              </a>
+              <Link to="/post/2026-09-11-PathFinding-Unity-网格寻路算法可视化">阅读项目文章 →</Link>
+            </div>
+          </article>
+        )}
+      </div>
+    </main>
+  )
 }

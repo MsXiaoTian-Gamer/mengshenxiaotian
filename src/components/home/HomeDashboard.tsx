@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ARTICLES, ARTICLES_SORTED, type ArticleMeta } from '../../data/articles'
 import { POST_MINUTES } from '../../data/generated-meta'
 import { TAPTAP_PROFILE_URL } from '../../data/links'
+import { DEFAULT_WORKBENCH_GAMES, STATUS_META } from '../../data/workbenchGames'
 import { getArticleExcerpt } from '../../lib/articleExcerpt'
 import { getTagColors } from '../../lib/blog'
 
@@ -54,30 +55,37 @@ function ArticleCard({ article }: { article: ArticleMeta }) {
 }
 
 function HomeHero() {
+  const activeGames = DEFAULT_WORKBENCH_GAMES.filter(
+    (g) => g.status === 'active' || g.status === 'polishing',
+  ).slice(0, 3)
+
   return (
-    <section className="hero" id="heroSection">
+    <section className="hero hero-v3" id="heroSection">
       <div className="hero-inner">
         <div className="studio-status">
           <span aria-hidden="true" />
-          记录学习，也创造快乐
+          INDIE GAME STUDIO · 持续迭代中
         </div>
-        <span className="hero-eyebrow">THE INDEPENDENT DEV JOURNAL</span>
+        <span className="hero-eyebrow">MENGSHEN XIAOTIAN // DEV JOURNAL v3.0</span>
         <h1>
           <span>把想法写成代码，</span>
           <br />
           把热爱做成游戏。
         </h1>
         <p>
-          一个独立游戏开发者的学习笔记与创作记录。分享 Unity 开发经验、游戏设计心得和 TapTap
-          聚光灯参赛历程。
+          独立游戏开发者与 Unity 客户端探索者。这里记录从玩法原型、数值架构到 TapTap 上线发布的完整实战手记。
         </p>
         <div className="hero-meta">
-          <span>✍️ {ARTICLES.length} 篇文章</span>
+          <span>🎮 {DEFAULT_WORKBENCH_GAMES.length} 款游戏作品</span>
+          <span>✍️ {ARTICLES.length} 篇技术手记</span>
           <span>🏷️ {new Set(ARTICLES.flatMap((article) => article.tags)).size} 个主题</span>
         </div>
         <div className="hero-actions">
-          <Link className="hero-btn hero-btn-primary" to="/play">
-            🎮 试玩我的游戏 ↗
+          <Link className="hero-btn hero-btn-primary" to="/projects">
+            🎮 浏览游戏作品集 ↗
+          </Link>
+          <Link className="hero-btn hero-btn-secondary" to="/workbench">
+            🧰 数据工作台
           </Link>
           <a
             className="hero-btn hero-btn-secondary"
@@ -85,32 +93,79 @@ function HomeHero() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            TapTap 作品主页 ↗
+            TapTap 主页 ↗
           </a>
         </div>
       </div>
-      <aside className="studio-console" aria-label="开发者档案">
+
+      <aside className="studio-console studio-console-v3" aria-label="近期构建状态">
         <div className="console-caption">
-          <span aria-hidden="true">⌘</span> developer.profile
+          <span aria-hidden="true">⌘</span> studio.builds — live
         </div>
         <div className="console-prompt">
-          <span>~/xiaotian</span> $ cat about.md
+          <span>~/xiaotian</span> $ ls -l active_games/
         </div>
-        <div className="console-avatar" aria-hidden="true">
-          &lt; / &gt;
+        <div className="console-builds">
+          {activeGames.map((g) => (
+            <div key={g.id} className="console-build-row">
+              <div>
+                <strong>{g.name}</strong>
+                <small>{g.engine}</small>
+              </div>
+              <span className="wb-ver-chip">{g.version}</span>
+            </div>
+          ))}
         </div>
-        <strong>你好，我是萌神小天。</strong>
-        <p>独立游戏开发者 / Unity 探索者</p>
         <div className="console-stack">
-          <span>Unity</span>
+          <span>Unity 6</span>
           <span>C#</span>
-          <span>Game Design</span>
+          <span>TapTap Maker</span>
+          <span>Lua</span>
         </div>
         <div className="console-foot">
           <span>小步迭代，持续创造</span>
           <span aria-hidden="true">●</span>
         </div>
       </aside>
+    </section>
+  )
+}
+
+function ActiveGamesShowcase() {
+  const highlights = DEFAULT_WORKBENCH_GAMES.slice(0, 3)
+
+  return (
+    <section className="home-games-section" aria-labelledby="home-games-title">
+      <div className="lp-head">
+        <h2 className="lp-title" id="home-games-title">
+          近期开发与代表作
+        </h2>
+        <Link to="/projects" className="lp-more">
+          查看全部 {DEFAULT_WORKBENCH_GAMES.length} 款作品 →
+        </Link>
+      </div>
+      <div className="home-games-grid">
+        {highlights.map((game) => {
+          const st = STATUS_META[game.status]
+          return (
+            <Link key={game.id} to="/projects" className="home-game-card">
+              <div className="home-game-top">
+                <span className={`wb-badge ${st.className}`}>
+                  <span className="wb-dot" />
+                  {st.label}
+                </span>
+                <span className="wb-ver-chip">{game.version}</span>
+              </div>
+              <h3>{game.name}</h3>
+              <p>{game.pitch}</p>
+              <div className="home-game-foot">
+                <span>{game.engine}</span>
+                <span aria-hidden="true">↗</span>
+              </div>
+            </Link>
+          )
+        })}
+      </div>
     </section>
   )
 }
@@ -263,6 +318,7 @@ export default function HomeDashboard({
   return (
     <main className="main" id="mainContent">
       <HomeHero />
+      {!isFiltering && <ActiveGamesShowcase />}
       <FeaturedStory />
       <DiscoveryLanes />
       <DailyQuestion question={question} day={questionDay} />
