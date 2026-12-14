@@ -65,8 +65,9 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     name: '《地心列车：掘进大亨》',
     engine: 'TapTap Maker (UrhoX Lua 5.4)',
     status: 'active',
-    version: 'v22.12',
+    version: 'v22.13',
     tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃', '16激励广告位'],
+    previewUrl: 'https://maker.taptap.cn/app/04296251-7f44-434a-a5c5-9cf31a01a61d?localDev=1',
     coverImage: '/games/core-train/bg_depot_header.png',
     screenshots: [
       { url: '/games/core-train/bg_depot_header.png', caption: '蒸汽列车车站编组横幅' },
@@ -75,7 +76,7 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       { url: '/games/core-train/ui_quest_banner.png', caption: '蒸汽朋克任务指令横幅' },
     ],
     pitch:
-      '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星、16处真实激励视频广告位与 TapTap 全服三榜。',
+      '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星、16处真实激励视频广告位与 TapTap 全服大数值三榜。',
     updatedAt: '2026-12-14',
     metrics: [
       { key: 'Lua 工程脚本', value: '22 个', note: '核心逻辑与自定义 NanoVG UI 套件' },
@@ -91,7 +92,7 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
         value: '22成就 · 18任务',
         note: '11里程碑 · 3日常契约 · 6星际天赋 · 7皮肤',
       },
-      { key: '云端排行榜', value: '3 榜单', note: '综合战力 / 掘进深度 / 深渊竞速' },
+      { key: '云端排行榜', value: '3 榜单（无上限）', note: '对数压缩排序 + 原值展示，真实 TapTap 昵称' },
     ],
     tables: [
       {
@@ -112,7 +113,7 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
         title: '核心系统与内容体量清单',
         columns: ['模块分类', '内容体量', '核心设计要点'],
         rows: [
-          ['掘进与钻头', '10 钻头升级 + 8 岩层 + 6 Boss', '手动点击控温（黄金温区）+ 自动推进 DPS'],
+          ['掘进与钻头', '10 钻头升级 + 8 岩层 + 6 Boss', '手动点击控温（黄金温区）+ 自动推进 DPS + 顶部「深渊」一键竞速'],
           ['列车车厢', '6 节车厢 + 6 套编组羁绊', '加煤鼓风加速 + 技师自动运转 + 全车厢协同加成'],
           ['技师与科技', '6 名技师 + 6 项星际科技', '独立星际实验室 UI（TechWidgets.lua）'],
           ['收集与随机', '9 遗物 + 8 钻头模组 + 8 盲盒零件', '盲盒升星羁绊 + 4×4 遗迹秘境挖宝'],
@@ -124,12 +125,18 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
           [
             '社交与排行',
             'TapTap 云端 3 榜',
-            '综合战力榜 (lb_power)、掘进深度榜 (lb_depth)、深渊竞速榜 (lb_speedrun)',
+            '综合战力榜 (lb_power_v2)、掘进深度榜 (lb_depth)、深渊竞速榜 (lb_speedrun_v2)，支持突破 2.15B 大数值与真实 TapTap 昵称',
           ],
         ],
       },
     ],
     changelog: [
+      {
+        version: 'v22.13',
+        date: '2026-12-14',
+        commit: '8d116eb',
+        note: '大数值排行榜与深渊体验升级：顶部快捷栏新增「深渊」一键入口；TapTap 云榜（lb_power_v2 / lb_speedrun_v2）改用对数压缩排序 + values 原值展示突破 2.15B（32 位整数）上限，并接入真实 TapTap 玩家昵称；同步完成主流增量难度曲线重构（强化岩层/Boss 血量、折跃与热能收益梯度）。',
+      },
       {
         version: 'v22.12',
         date: '2026-12-14',
@@ -180,12 +187,12 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       },
     ],
     todos: [
-      { text: '真机回归测试 v22.11 全量矢量按钮与 13 个弹窗的显示效果', done: false },
+      { text: '真机回归测试 v22.13 顶部「深渊」入口与大数值排行榜（>2.15B）', done: false },
       { text: '梳理第 4~6 颗星球中后期数值增长曲线与折跃节奏', done: false },
       { text: '准备 TapTap 商店截图与版本更新日志', done: false },
     ],
     notes:
-      '【架构笔记】\n- UI 全面向 NanoVG 程序化矢量绘制迁移（SteampunkWidgets / TechWidgets / RelicMineWidgets），避免整图按钮在非标准宽高比下拉伸。\n- 每次修改脚本后统一通过 TapTap Maker 构建触发云端编译与在线预览校验。',
+      '【架构笔记】\n- UI 全面向 NanoVG 程序化矢量绘制迁移（SteampunkWidgets / TechWidgets / RelicMineWidgets），避免整图按钮在非标准宽高比下拉伸。\n- TapTap clientCloud iscores 仅支持 32 位整数（<=2147483647），大数值榜采用 log10 对数压缩写入 iscores 排序 + Set() 存原值展示。\n- 每次修改脚本后统一通过 TapTap Maker 构建触发云端编译与在线预览校验。',
   },
   {
     id: 'survivor-3d',
