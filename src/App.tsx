@@ -6,6 +6,7 @@ import { ProgressAndBackTop } from './components/widgets'
 import CommandPalette from './components/CommandPalette'
 import SiteNav from './components/SiteNav'
 import SiteFooter from './components/SiteFooter'
+import { Mascot } from './components/Mascot'
 
 function RouteFallback() {
   return (
@@ -63,6 +64,7 @@ export default function App() {
       <SiteNav />
       <ProgressAndBackTop />
       <CommandPalette />
+      <Mascot />
       <div className="v4-app-main">
         <AppErrorBoundary key={pathname}>
           <Suspense fallback={<RouteFallback />}>
