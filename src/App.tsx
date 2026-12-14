@@ -2,19 +2,16 @@ import { Component, Suspense, useEffect, type ErrorInfo, type ReactNode } from '
 import { Routes, Route, useLocation } from 'react-router-dom'
 import { appRoutes } from './app/routes'
 import { initTheme } from './lib/theme'
-import { Mascot } from './components/Mascot'
-import { FriendlyLinks } from './components/FriendlyLinks'
-import { CmdHint } from './components/CmdHint'
-import { ProgressAndBackTop, Hearts } from './components/widgets'
+import { ProgressAndBackTop } from './components/widgets'
 import CommandPalette from './components/CommandPalette'
-import CrtColorStrip from './components/CrtColorStrip'
-import CrBoot from './components/CrBoot'
 import SiteNav from './components/SiteNav'
+import SiteFooter from './components/SiteFooter'
 
 function RouteFallback() {
   return (
-    <div className="route-fallback" role="status">
-      <span className="route-fallback-cursor">█</span> LOADING...
+    <div className="route-fallback v4-fallback" role="status">
+      <span className="v4-spinner" aria-hidden="true" />
+      <span>正在加载页面…</span>
     </div>
   )
 }
@@ -58,29 +55,26 @@ export default function App() {
   }, [])
 
   return (
-    <>
+    <div className="v4-app-shell">
       <a className="skip-link" href="#mainContent">
         跳到主要内容
       </a>
       <ScrollToTop />
       <SiteNav />
-      <Hearts />
       <ProgressAndBackTop />
-      <Mascot />
-      <FriendlyLinks />
-      <CmdHint />
       <CommandPalette />
-      <CrtColorStrip />
-      <CrBoot />
-      <AppErrorBoundary key={pathname}>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            {appRoutes.map((route) => (
-              <Route key={route.path} path={route.path} element={route.element} />
-            ))}
-          </Routes>
-        </Suspense>
-      </AppErrorBoundary>
-    </>
+      <div className="v4-app-main">
+        <AppErrorBoundary key={pathname}>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              {appRoutes.map((route) => (
+                <Route key={route.path} path={route.path} element={route.element} />
+              ))}
+            </Routes>
+          </Suspense>
+        </AppErrorBoundary>
+      </div>
+      <SiteFooter />
+    </div>
   )
 }

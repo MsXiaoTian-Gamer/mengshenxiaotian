@@ -58,15 +58,15 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     name: '《地心列车：掘进大亨》',
     engine: 'TapTap Maker (UrhoX Lua 5.4)',
     status: 'active',
-    version: 'v22.11',
-    tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃'],
+    version: 'v22.12',
+    tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃', '16激励广告位'],
     pitch:
-      '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星与 TapTap 全服三榜。',
-    updatedAt: '2026-12-13',
+      '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星、16处真实激励视频广告位与 TapTap 全服三榜。',
+    updatedAt: '2026-12-14',
     metrics: [
       { key: 'Lua 工程脚本', value: '22 个', note: '核心逻辑与自定义 NanoVG UI 套件' },
       { key: '可折跃星球', value: '6 颗', note: '地球地壳 ×1.0 → 戴森奇点 ×300.0' },
-      { key: '岩层与 Boss', value: '8 层 / 6 Boss', note: '含钻头温区过载与破甲机制' },
+      { key: '激励广告位', value: '16 个', note: '覆盖折跃翻倍/满炉收菜/地热晶/竞速/全图雷达等' },
       {
         key: '养成与收集',
         value: '10钻头 · 6车厢 · 6羁绊',
@@ -116,6 +116,12 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       },
     ],
     changelog: [
+      {
+        version: 'v22.12',
+        date: '2026-12-14',
+        commit: 'ac11d0c',
+        note: '全量 16 激励广告位版：新增星际折跃地核翻倍、全车厢满炉鼓风收菜、地热晶紧急补给箱、深渊竞速双倍大奖、每日全勤宝箱翻倍、遗迹秘境全图雷达 6 大高转化激励视频位，并扩容蒸汽激励补给站。',
+      },
       {
         version: 'v22.11',
         date: '2026-12-13',

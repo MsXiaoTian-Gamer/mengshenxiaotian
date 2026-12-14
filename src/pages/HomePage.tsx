@@ -5,7 +5,6 @@ import { getTagCounts } from '../lib/blog'
 import { setPageMeta } from '../lib/seo'
 import { fetchRemoteStats, reportSiteVisit, type RemoteStats } from '../lib/stats'
 import HomeDashboard, { type DailyQuestion } from '../components/home/HomeDashboard'
-import HomeSidebar from '../components/home/HomeSidebar'
 
 const QUOTES = [
   '游戏是让人快乐的，做游戏也是。',
@@ -25,7 +24,6 @@ function getOnlineDays(): number {
 export default function HomePage() {
   const [query, setQuery] = useState('')
   const [selectedTag, setSelectedTag] = useState('all')
-  const [menuOpen, setMenuOpen] = useState(false)
   const [remote, setRemote] = useState<RemoteStats | null>(null)
   const [question, setQuestion] = useState<DailyQuestion | null>(null)
   const [questionDay, setQuestionDay] = useState(0)
@@ -35,20 +33,7 @@ export default function HomePage() {
     [query, selectedTag],
   )
   const tagCounts = useMemo(() => getTagCounts(ARTICLES_SORTED), [])
-  const hotArticles = useMemo(() => {
-    if (!remote) return []
-    return ARTICLES_SORTED.map((article) => ({
-      article,
-      views: remote.articles[article.slug] || 0,
-    }))
-      .filter((item) => item.views > 0)
-      .sort(
-        (left, right) =>
-          right.views - left.views || right.article.date.localeCompare(left.article.date),
-      )
-      .slice(0, 5)
-      .map((item) => item.article)
-  }, [remote])
+
   const quote = useMemo(() => {
     const today = new Date()
     return QUOTES[(today.getFullYear() + today.getMonth() + today.getDate()) % QUOTES.length]
@@ -86,65 +71,21 @@ export default function HomePage() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [menuOpen])
-
-  const handleTagSelect = (tag: string) => {
-    setSelectedTag(tag)
-    setMenuOpen(false)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
-  }
-
   return (
-    <>
-      <button
-        className="hamburger"
-        id="hamburgerBtn"
-        type="button"
-        aria-label={menuOpen ? '关闭文章筛选菜单' : '打开文章筛选菜单'}
-        aria-expanded={menuOpen}
-        aria-controls="sidebar"
-        onClick={() => setMenuOpen((open) => !open)}
-      >
-        <span />
-        <span />
-        <span />
-      </button>
-      {menuOpen && (
-        <button
-          className="sidebar-backdrop"
-          type="button"
-          aria-label="关闭文章筛选菜单"
-          onClick={() => setMenuOpen(false)}
-        />
-      )}
-      <div className={'layout home-layout' + (menuOpen ? ' nav-open' : '')} id="layout">
-        <HomeSidebar
-          query={query}
-          onQueryChange={setQuery}
-          selectedTag={selectedTag}
-          onTagSelect={handleTagSelect}
-          tagCounts={tagCounts}
-          articles={articles}
-          hotArticles={hotArticles}
-          remote={remote}
-          onlineDays={getOnlineDays()}
-        />
-        <HomeDashboard
-          articles={articles}
-          query={query}
-          selectedTag={selectedTag}
-          quote={quote}
-          question={question}
-          questionDay={questionDay}
-        />
-      </div>
-    </>
+    <div className="v4-home-shell" id="layout">
+      <HomeDashboard
+        articles={articles}
+        query={query}
+        onQueryChange={setQuery}
+        selectedTag={selectedTag}
+        onTagSelect={setSelectedTag}
+        tagCounts={tagCounts}
+        quote={quote}
+        question={question}
+        questionDay={questionDay}
+        onlineDays={getOnlineDays()}
+        remote={remote}
+      />
+    </div>
   )
 }
