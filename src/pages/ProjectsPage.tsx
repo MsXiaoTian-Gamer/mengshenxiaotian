@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
-import { ARTICLES_SORTED } from '../data/articles'
 import {
   DEFAULT_WORKBENCH_GAMES,
   STATUS_META,
@@ -14,8 +13,6 @@ export default function ProjectsPage() {
   useEffect(() => {
     setPageMeta('项目作品 - 萌神小天', '独立游戏、TapTap Maker 作品与 Unity 6 客户端工程项目')
   }, [])
-
-  const latestUpdate = ARTICLES_SORTED[0]
 
   const games = useMemo(() => {
     if (filter === 'all') return DEFAULT_WORKBENCH_GAMES
@@ -104,14 +101,14 @@ export default function ProjectsPage() {
                 </ol>
               )}
               <div className="project-card-actions">
+                <Link to={`/projects/${game.id}`}>作品详情 →</Link>
                 {game.previewUrl ? (
                   <a href={game.previewUrl} target="_blank" rel="noopener noreferrer">
                     立即试玩 ↗
                   </a>
                 ) : (
-                  <Link to="/workbench">查看开发数据 →</Link>
+                  <Link to="/workbench">工作台数据 →</Link>
                 )}
-                {latestUpdate && <Link to={`/post/${latestUpdate.slug}`}>最近开发手记 →</Link>}
               </div>
             </article>
           )

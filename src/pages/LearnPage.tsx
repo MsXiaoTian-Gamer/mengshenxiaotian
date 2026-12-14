@@ -49,6 +49,17 @@ export default function LearnPage() {
   return (
     <>
       <main className="learn-container" id="mainContent">
+        <div className="v4-unity-hub-nav" role="navigation" aria-label="Unity 专栏子导航">
+          <Link to="/learn" className="v4-hub-tab is-active">
+            🧭 Unity 学习路线
+          </Link>
+          <Link to="/unity-daily" className="v4-hub-tab">
+            📰 Unity 日报
+          </Link>
+          <Link to="/quiz" className="v4-hub-tab">
+            💡 Unity 面试题库
+          </Link>
+        </div>
         <h1 className="learn-title">Unity 学习路线</h1>
         <p className="learn-sub">
           文章阶段 {doneStages}/{total} 完成 · 能力自检 {doneChecks}/{totalChecks} 已勾选

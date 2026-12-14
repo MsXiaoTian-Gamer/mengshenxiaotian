@@ -1,11 +1,8 @@
-/* 萌神小天博客样式入口 — PHOSPHOR.SYS Retro CRT Theme */
-/* 模块化拆分（阶段1B）：按原 blog.css 连续区间保序切片；@import 顺序 = 原文件顺序，层叠等价，纯内部重构。 */
+/* 萌神小天博客样式入口 — Studio v4.1 */
 @import './tokens.css';
 @import './base.css';
 @import './components.css';
 @import './pages.css';
-
-@import './studio.css';
 @import './design-system.css';
 @import './workbench.css';
 @import './v4.css';

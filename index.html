@@ -23,16 +23,13 @@
   <link rel="alternate" type="application/rss+xml" title="萌神小天 - 独立游戏开发博客" href="/feed.xml">
   <link rel="preconnect" href="https://giscus.app">
   <script>
-    // 主题预载：避免刷新闪烁（与旧站一致：localStorage blog_theme 优先）
+    // 主题预载：避免刷新闪烁（localStorage blog_theme 优先）
     (function () {
       try {
         var saved = localStorage.getItem('blog_theme');
         var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.setAttribute('data-theme', 'dark');
         else document.documentElement.removeAttribute('data-theme');
-        var crt = localStorage.getItem('blog_crt');
-        if (crt === 'amber' || crt === 'blue') document.documentElement.setAttribute('data-crt', crt);
-        else document.documentElement.removeAttribute('data-crt');
       } catch (e) {}
     })();
   </script>

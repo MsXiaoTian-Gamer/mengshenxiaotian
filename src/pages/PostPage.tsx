@@ -77,6 +77,8 @@ function PostArticle({ article }: { article: ArticleMeta }) {
   const [views, setViews] = useState<number | null>(null)
   const [viewsLoaded, setViewsLoaded] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [copiedMd, setCopiedMd] = useState(false)
+  const [lightboxSrc, setLightboxSrc] = useState<{ src: string; alt: string } | null>(null)
   const [fontSize, setFontSize] = useState(16)
   const [focusMode, setFocusMode] = useState(false)
   const [readingProgress, setReadingProgress] = useState(0)
@@ -164,12 +166,25 @@ function PostArticle({ article }: { article: ArticleMeta }) {
   const time = POST_MINUTES[article.slug] || 1
   const excerpt = getArticleExcerpt(article)
   const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://msxiaotian.top'
-  const shareTitle = encodeURIComponent(article.title + ' - 萌神小天')
 
   const onCopyLink = () => {
     copyText(shareUrl)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
+  }
+
+  const onCopyMarkdown = () => {
+    copyText(`[${article.title} - 萌神小天](${shareUrl})`)
+    setCopiedMd(true)
+    setTimeout(() => setCopiedMd(false), 2000)
+  }
+
+  const onBodyClick = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement | null
+    if (target && target.tagName === 'IMG') {
+      const img = target as HTMLImageElement
+      if (img.src) setLightboxSrc({ src: img.src, alt: img.alt || article.title })
+    }
   }
 
   const onTocClick = (id: string) => {
@@ -306,7 +321,7 @@ function PostArticle({ article }: { article: ArticleMeta }) {
                   {md === null ? '正在加载正文…' : '正文暂时无法加载，请稍后刷新重试。'}
                 </div>
               )}
-              <div className="art-body" ref={bodyRef}></div>
+              <div className="art-body" ref={bodyRef} onClick={onBodyClick}></div>
             </div>
           </div>
           <ReadingRail
@@ -331,41 +346,23 @@ function PostArticle({ article }: { article: ArticleMeta }) {
           >
             <span>分享：</span>
             <button
+              type="button"
               className={'share-btn' + (copied ? ' copied' : '')}
               onClick={onCopyLink}
-              title="复制链接"
-              aria-label="复制链接"
+              title="复制文章链接"
+              aria-label="复制文章链接"
             >
-              🔗 复制链接
+              {copied ? '✓ 已复制链接' : '🔗 复制链接'}
             </button>
-            <a
-              className="share-btn"
-              href={
-                'https://service.weibo.com/share/share.php?url=' +
-                encodeURIComponent(shareUrl) +
-                '&title=' +
-                shareTitle
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="分享到微博"
+            <button
+              type="button"
+              className={'share-btn' + (copiedMd ? ' copied' : '')}
+              onClick={onCopyMarkdown}
+              title="复制 Markdown 引用链接"
+              aria-label="复制 Markdown 引用链接"
             >
-              微博
-            </a>
-            <a
-              className="share-btn"
-              href={
-                'https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=' +
-                encodeURIComponent(shareUrl) +
-                '&title=' +
-                shareTitle
-              }
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="分享到QQ空间"
-            >
-              QQ空间
-            </a>
+              {copiedMd ? '✓ 已复制 Markdown' : '📝 复制引用'}
+            </button>
             <LikeButton article={article} />
           </div>
         </div>
@@ -441,6 +438,25 @@ function PostArticle({ article }: { article: ArticleMeta }) {
           <GiscusComments />
         </div>
       </main>
+      {lightboxSrc && (
+        <div
+          className="v4-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="图片放大预览"
+          onClick={() => setLightboxSrc(null)}
+        >
+          <button
+            type="button"
+            className="v4-lightbox-close"
+            aria-label="关闭预览"
+            onClick={() => setLightboxSrc(null)}
+          >
+            ×
+          </button>
+          <img src={lightboxSrc.src} alt={lightboxSrc.alt} onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
     </>
   )
 }

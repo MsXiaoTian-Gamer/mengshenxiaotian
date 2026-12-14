@@ -138,7 +138,7 @@ function HomeHero({
           {activeGames.map((g) => {
             const st = STATUS_META[g.status]
             return (
-              <Link key={g.id} to="/workbench" className="v4-build-item">
+              <Link key={g.id} to={`/projects/${g.id}`} className="v4-build-item">
                 <div className="v4-build-info">
                   <strong>{g.name}</strong>
                   <small>{g.engine}</small>
@@ -186,7 +186,7 @@ function ActiveGamesShowcase() {
         {highlights.map((game) => {
           const st = STATUS_META[game.status]
           return (
-            <Link key={game.id} to="/projects" className="v4-game-card">
+            <Link key={game.id} to={`/projects/${game.id}`} className="v4-game-card">
               <div className="v4-game-top">
                 <span className={`wb-badge ${st.className}`}>
                   <span className="wb-dot" />
