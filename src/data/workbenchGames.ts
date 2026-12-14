@@ -367,6 +367,31 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     todos: [],
     notes: '可重点记录帧率优化、AI 状态机与对象池等客户端技术亮点。',
   },
+  {
+    id: 'cat-scratch',
+    name: '《猫猫刮刮乐》',
+    engine: 'TapTap Maker',
+    status: 'published',
+    version: 'v1.0',
+    tags: ['休闲模拟', '刮刮乐', '收集图鉴', '猫猫'],
+    coverImage: '/games/covers/cat-scratch.svg',
+    screenshots: [
+      { url: '/games/covers/cat-scratch.svg', caption: '猫猫刮刮乐 · 概念封面（可在工作台上传实机截图替换）' },
+    ],
+    pitch:
+      '轻松治愈的模拟经营向刮刮乐小游戏（CAT LUCK ARCADE）。包含猫猫票柜、多档刮刮乐票种（猫爪零钱、猫爪风铃、贝壳心愿、气球派对、糖果三重奏等）、图鉴与猫窝收集、称号任务与全服排行榜。',
+    updatedAt: '2026-12-14',
+    metrics: [
+      { key: '核心玩法', value: '单区/双区/三区刮卡', note: '真实刮开兑奖与一键刮开体验' },
+      { key: '外围系统', value: '图鉴 · 猫窝 · 任务 · 排行', note: '含千万存款阶梯目标与称号系统' },
+    ],
+    tables: [],
+    changelog: [
+      { version: 'v1.0', date: '2026-12-14', commit: '-', note: '完成《猫猫刮刮乐》TapTap 版本发布并收录至工作台。' },
+    ],
+    todos: [],
+    notes: '可在工作台「画面画廊与抓取」上传实机截图并设为封面。',
+  },
 ]
 
 export function loadWorkbenchGames(): WorkbenchGame[] {
@@ -376,7 +401,7 @@ export function loadWorkbenchGames(): WorkbenchGame[] {
     const parsed = JSON.parse(raw)
     if (Array.isArray(parsed) && parsed.length > 0) {
       const defaultById = new Map(DEFAULT_WORKBENCH_GAMES.map((g) => [g.id, g]))
-      return (parsed as WorkbenchGame[]).map((game) => {
+      const hydrated = (parsed as WorkbenchGame[]).map((game) => {
         const fallback = defaultById.get(game.id)
         const hasScreenshots = Array.isArray(game.screenshots) && game.screenshots.length > 0
         return {
@@ -385,6 +410,9 @@ export function loadWorkbenchGames(): WorkbenchGame[] {
           screenshots: hasScreenshots ? game.screenshots : fallback?.screenshots ?? [],
         }
       })
+      const existingIds = new Set(hydrated.map((g) => g.id))
+      const missingDefaults = DEFAULT_WORKBENCH_GAMES.filter((g) => !existingIds.has(g.id))
+      return [...hydrated, ...structuredClone(missingDefaults)]
     }
   } catch {
     /* ignore storage errors */
