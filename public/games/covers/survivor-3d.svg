@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07111e"/>
+      <stop offset="55%" stop-color="#0f2338"/>
+      <stop offset="100%" stop-color="#1a1228"/>
+    </linearGradient>
+    <radialGradient id="core" cx="50%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#0284c7" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#07111e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#core)"/>
+  <!-- Grid floor -->
+  <g stroke="#2dd4bf" stroke-opacity="0.14" stroke-width="1.5">
+    <path d="M0 540 L1280 540 M0 590 L1280 590 M0 650 L1280 650"/>
+    <path d="M640 480 L120 720 M640 480 L360 720 M640 480 L640 720 M640 480 L920 720 M640 480 L1160 720"/>
+  </g>
+  <!-- Energy rings -->
+  <circle cx="640" cy="340" r="215" fill="none" stroke="#2dd4bf" stroke-opacity="0.22" stroke-width="2" stroke-dasharray="14 10"/>
+  <circle cx="640" cy="340" r="168" fill="none" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Hard-surface Mech Silhouette -->
+  <g transform="translate(640,350)">
+    <!-- Shoulders -->
+    <polygon points="-145,-105 -75,-135 -45,-65 -135,-45" fill="url(#armor)" stroke="#38bdf8" stroke-width="2"/>
+    <polygon points="145,-105 75,-135 45,-65 135,-45" fill="url(#armor)" stroke="#38bdf8" stroke-width="2"/>
+    <!-- Torso -->
+    <polygon points="-70,-120 70,-120 52,25 -52,25" fill="#1e293b" stroke="#2dd4bf" stroke-width="2.5"/>
+    <!-- Core reactor -->
+    <polygon points="0,-78 24,-52 0,-26 -24,-52" fill="#2dd4bf"/>
+    <polygon points="0,-70 14,-52 0,-34 -14,-52" fill="#e0f2fe"/>
+    <!-- Head & Visor -->
+    <polygon points="-28,-162 28,-162 36,-125 -36,-125" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+    <polygon points="-22,-148 22,-148 16,-136 -16,-136" fill="#f59e0b"/>
+    <!-- Arms / Cannon -->
+    <rect x="-155" y="-40" width="44" height="105" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <rect x="111" y="-40" width="44" height="105" rx="6" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+    <rect x="122" y="38" width="26" height="82" rx="4" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+    <!-- Legs -->
+    <polygon points="-50,30 -12,30 -24,155 -68,155" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+    <polygon points="50,30 12,30 24,155 68,155" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+  </g>
+  <!-- Projectiles -->
+  <g stroke-linecap="round">
+    <line x1="830" y1="220" x2="980" y2="175" stroke="#2dd4bf" stroke-width="4"/>
+    <line x1="250" y1="210" x2="410" y2="255" stroke="#f59e0b" stroke-width="3.5"/>
+    <line x1="910" y1="410" x2="1090" y2="390" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="310" cy="420" r="7" fill="#f59e0b"/>
+    <circle cx="960" cy="285" r="6" fill="#2dd4bf"/>
+  </g>
+  <!-- Badge -->
+  <g transform="translate(56,56)">
+    <rect width="264" height="36" rx="18" fill="#0f172a" fill-opacity="0.78" stroke="#2dd4bf" stroke-opacity="0.5"/>
+    <text x="132" y="23" text-anchor="middle" fill="#5eead4" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2">3D MECHA ROGUELIKE</text>
+  </g>
+</svg>

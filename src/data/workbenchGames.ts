@@ -194,6 +194,10 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'polishing',
     version: 'v5.0+',
     tags: ['3D肉鸽', '幸存者', '硬表面机甲', 'Blender'],
+    coverImage: '/games/covers/survivor-3d.svg',
+    screenshots: [
+      { url: '/games/covers/survivor-3d.svg', caption: '星核清道夫 · 概念封面（可在工作台替换为实机截图）' },
+    ],
     pitch:
       '3D 机甲题材肉鸽幸存者，配备 6 台 Blender 硬表面旗舰机甲模型。当前阶段专注整体画面质感、光照材质与战斗特效升级。',
     updatedAt: '2026-11-28',
@@ -235,6 +239,10 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'active',
     version: 'v0.1',
     tags: ['搜打撤', 'Extraction', '玩法原型'],
+    coverImage: '/games/covers/loot-shoot-extract.svg',
+    screenshots: [
+      { url: '/games/covers/loot-shoot-extract.svg', caption: '搜打撤 · 概念封面（可在工作台替换为实机截图）' },
+    ],
     pitch: '轻量化“搜刮—战斗—撤离”核心玩法原型，验证高风险高回报的单局博弈与背包物资带出体验。',
     updatedAt: '2026-12-01',
     metrics: [
@@ -255,6 +263,10 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'polishing',
     version: 'v1.x',
     tags: ['下落方块', '策略防线', '休闲'],
+    coverImage: '/games/covers/stack-defense.svg',
+    screenshots: [
+      { url: '/games/covers/stack-defense.svg', caption: '叠垒防线 · 概念封面（可在工作台替换为实机截图）' },
+    ],
     pitch:
       '下落方块结合防线构筑的休闲策略游戏。已针对真机（Redmi K80 Pro）完成匀速慢降手感与底部可视区适配。',
     updatedAt: '2026-11-25',
@@ -282,6 +294,10 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     version: 'v1.0',
     tags: ['模拟经营', '主播题材', '剧情', '已上线TapTap'],
     previewUrl: 'https://www.taptap.cn/app/976057',
+    coverImage: '/images/posts/2026-10-19-streamer-star-plan.png',
+    screenshots: [
+      { url: '/images/posts/2026-10-19-streamer-star-plan.png', caption: '《百万粉主播》星途企划版本实机海报' },
+    ],
     pitch:
       '已上线 TapTap 的主播成长模拟经营游戏，内置 7 档打赏礼物、自动应援体系、8 章主线剧情与转生重开系统。',
     updatedAt: '2026-11-20',
@@ -308,6 +324,11 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'published',
     version: 'v1.0',
     tags: ['平台跳跃', '休闲冒险', '已上线TapTap'],
+    coverImage: 'https://img.tapimg.com/market/images/48516f625646b5ea2c66f0cab3c9c52a.png',
+    screenshots: [
+      { url: 'https://img.tapimg.com/market/images/48516f625646b5ea2c66f0cab3c9c52a.png', caption: 'TapTap 聚光灯开发日志 Day4 实机画面' },
+      { url: 'https://img.tapimg.com/market/images/0f170d4b1ecf80c267e5a44b5992a199.png', caption: 'TapTap 聚光灯开发日志 Day7 实机画面' },
+    ],
     pitch: '已上线 TapTap 的轻快休闲平台跳跃冒险游戏，主打简洁上手与跳跃节奏感。',
     updatedAt: '2026-11-10',
     metrics: [{ key: '发布状态', value: 'TapTap 已上线', note: '休闲轻度作品' }],
@@ -324,6 +345,10 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     version: 'v1.0',
     tags: ['Unity 6', '沙盒对战', '宠物', 'WebGL'],
     previewUrl: 'https://msxiaotian.itch.io/tiny-pet-sand-wars',
+    coverImage: '/games/covers/the-pet-sand-war.svg',
+    screenshots: [
+      { url: '/games/covers/the-pet-sand-war.svg', caption: 'ThePetSandWar · 概念封面（可在工作台一键抓取 itch.io 或上传实机图）' },
+    ],
     pitch: '基于 Unity 6 (C#) 开发的宠物沙盒对战项目，展现客户端架构、战斗逻辑与沙盒单位交互能力。',
     updatedAt: '2026-10-15',
     metrics: [

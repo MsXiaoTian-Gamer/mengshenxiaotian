@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b2612"/>
+      <stop offset="55%" stop-color="#6b4423"/>
+      <stop offset="100%" stop-color="#a1622a"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="50%" cy="32%" r="45%">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#a1622a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#sun)"/>
+  <!-- Desert Dunes -->
+  <path d="M0 490 Q320 420 640 495 T1280 475 L1280 720 L0 720 Z" fill="#c27d38"/>
+  <path d="M0 555 Q420 510 820 570 T1280 545 L1280 720 L0 720 Z" fill="#9a5b25"/>
+  <!-- Fire Sprite -->
+  <g transform="translate(640,290)">
+    <circle cx="0" cy="0" r="68" fill="#ef4444" fill-opacity="0.25"/>
+    <path d="M0,-78 C36,-44 48,-8 42,26 C36,52 18,64 0,64 C-22,64 -42,46 -42,18 C-42,-18 -20,-50 0,-78 Z" fill="#f97316" stroke="#fde047" stroke-width="3"/>
+    <circle cx="-14" cy="10" r="7" fill="#1e293b"/>
+    <circle cx="14" cy="10" r="7" fill="#1e293b"/>
+  </g>
+  <!-- Frost Sprite -->
+  <g transform="translate(380,415)">
+    <circle cx="0" cy="0" r="58" fill="#38bdf8" fill-opacity="0.25"/>
+    <polygon points="0,-58 46,-18 32,46 -32,46 -46,-18" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+    <circle cx="-13" cy="0" r="6" fill="#0f172a"/>
+    <circle cx="13" cy="0" r="6" fill="#0f172a"/>
+  </g>
+  <!-- Lightning Sprite -->
+  <g transform="translate(900,410)">
+    <circle cx="0" cy="0" r="58" fill="#eab308" fill-opacity="0.25"/>
+    <polygon points="-10,-62 32,-12 8,-12 24,52 -32,-4 -8,-4" fill="#facc15" stroke="#fef9c3" stroke-width="3"/>
+  </g>
+  <!-- Sparks -->
+  <line x1="455" y1="380" x2="575" y2="325" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+  <line x1="825" y1="375" x2="705" y2="325" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(56,56)">
+    <rect width="268" height="36" rx="18" fill="#1c1108" fill-opacity="0.72" stroke="#fde047" stroke-opacity="0.55"/>
+    <text x="134" y="23" text-anchor="middle" fill="#fef08a" font-family="ui-monospace, monospace" font-size="14" font-weight="700" letter-spacing="2">UNITY 6 · PET SANDBOX</text>
+  </g>
+</svg>
