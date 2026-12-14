@@ -9,6 +9,8 @@ import {
 
 export default function ProjectsPage() {
   const [filter, setFilter] = useState<'all' | GameStatus>('all')
+  const [engineFilter, setEngineFilter] = useState<'all' | 'taptap' | 'unity'>('all')
+  const [query, setQuery] = useState('')
   const allGames = useMemo(() => loadWorkbenchGames(), [])
 
   useEffect(() => {
@@ -16,9 +18,18 @@ export default function ProjectsPage() {
   }, [])
 
   const games = useMemo(() => {
-    if (filter === 'all') return allGames
-    return allGames.filter((g) => g.status === filter)
-  }, [allGames, filter])
+    const q = query.trim().toLowerCase()
+    return allGames.filter((g) => {
+      if (filter !== 'all' && g.status !== filter) return false
+      if (engineFilter === 'taptap' && !g.engine.toLowerCase().includes('taptap')) return false
+      if (engineFilter === 'unity' && !g.engine.toLowerCase().includes('unity')) return false
+      if (q) {
+        const hay = `${g.name} ${g.pitch} ${g.engine} ${g.tags.join(' ')}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+  }, [allGames, filter, engineFilter, query])
 
   const publishedCount = allGames.filter((g) => g.status === 'published').length
   const activeCount = allGames.filter(
@@ -26,7 +37,7 @@ export default function ProjectsPage() {
   ).length
 
   return (
-    <main className="projects-page" id="mainContent">
+    <main className="projects-page v5-fade-in" id="mainContent">
       <div className="projects-hero-head">
         <div>
           <p className="projects-kicker">PROJECTS / GAME PORTFOLIO</p>
@@ -55,17 +66,44 @@ export default function ProjectsPage() {
         </span>
       </div>
 
-      <div className="projects-filter-bar" role="tablist" aria-label="按状态筛选项目">
-        {(['all', 'active', 'polishing', 'published'] as const).map((st) => (
+      <div className="v5-projects-toolbar">
+        <div className="projects-filter-bar" role="tablist" aria-label="按状态筛选项目" style={{ marginBottom: 0 }}>
+          {(['all', 'active', 'polishing', 'published'] as const).map((st) => (
+            <button
+              key={st}
+              type="button"
+              className={`wb-pill ${filter === st ? 'is-active' : ''}`}
+              onClick={() => setFilter(st)}
+            >
+              {st === 'all' ? '全部状态' : STATUS_META[st].label}
+            </button>
+          ))}
           <button
-            key={st}
             type="button"
-            className={`wb-pill ${filter === st ? 'is-active' : ''}`}
-            onClick={() => setFilter(st)}
+            className={`wb-pill ${engineFilter === 'taptap' ? 'is-active' : ''}`}
+            onClick={() => setEngineFilter((e) => (e === 'taptap' ? 'all' : 'taptap'))}
           >
-            {st === 'all' ? '全部作品' : STATUS_META[st].label}
+            TapTap Maker
           </button>
-        ))}
+          <button
+            type="button"
+            className={`wb-pill ${engineFilter === 'unity' ? 'is-active' : ''}`}
+            onClick={() => setEngineFilter((e) => (e === 'unity' ? 'all' : 'unity'))}
+          >
+            Unity 6
+          </button>
+        </div>
+
+        <label className="v5-projects-search">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="搜索作品名称、玩法或标签…"
+            aria-label="搜索作品"
+          />
+        </label>
       </div>
 
       <div className="project-grid">

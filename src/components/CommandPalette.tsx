@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ARTICLES } from '../data/articles'
+import { loadWorkbenchGames } from '../data/workbenchGames'
 import { toggleTheme, setCrt, type CrtPalette } from '../lib/theme'
 
 interface Cmd {
@@ -17,10 +18,6 @@ const CRT_PALETTES: { v: CrtPalette; label: string; desc: string }[] = [
   { v: 'amber', label: 'PHOSPHOR.AMBER', desc: '琥珀暖光' },
   { v: 'blue', label: 'PHOSPHOR.BLUE', desc: '蓝磷冷光' },
 ]
-
-function crtName(v: CrtPalette): string {
-  return CRT_PALETTES.find(p => p.v === v)?.label || v.toUpperCase()
-}
 
 export default function CommandPalette() {
   const [open, setOpen] = useState(false)
@@ -42,14 +39,37 @@ export default function CommandPalette() {
     const q = query.trim().toLowerCase()
     const nav: Cmd[] = [
       { id: 'nav-home', group: '导航', label: '首页', hint: '/', keywords: 'home 首页', run: () => navigate('/') },
+      { id: 'nav-projects', group: '导航', label: '游戏作品集', hint: '/projects', keywords: 'projects 作品 游戏 展示', run: () => navigate('/projects') },
+      { id: 'nav-workbench', group: '导航', label: '游戏数据工作台', hint: '/workbench', keywords: 'workbench 工作台 数据 数值', run: () => navigate('/workbench') },
       { id: 'nav-learn', group: '导航', label: 'Unity 学习路线', hint: '/learn', keywords: 'learn 学习路线 unity 阶段 自检 地图', run: () => navigate('/learn') },
       { id: 'nav-archive', group: '导航', label: '文章归档', hint: '/archive', keywords: 'archive 归档 文章 列表', run: () => navigate('/archive') },
-      { id: 'nav-quiz', group: '导航', label: 'Unity 八股题库', hint: '/quiz', keywords: 'quiz 八股 unity 题库 面试', run: () => navigate('/quiz') },
-      { id: 'nav-play', group: '导航', label: 'WebGL 试玩', hint: '/play', keywords: 'play webgl 试玩 游戏 pong', run: () => navigate('/play') },
+      { id: 'nav-quiz', group: '导航', label: 'Unity 面试题库', hint: '/quiz', keywords: 'quiz 八股 unity 题库 面试', run: () => navigate('/quiz') },
+      { id: 'nav-play', group: '导航', label: 'WebGL 试玩 & 街机', hint: '/play', keywords: 'play webgl 试玩 游戏 pong', run: () => navigate('/play') },
       { id: 'nav-stats', group: '导航', label: '统计仪表盘', hint: '/stats', keywords: 'stats 统计 访问 阅读 数据', run: () => navigate('/stats') },
       { id: 'nav-about', group: '导航', label: '关于我', hint: '/about', keywords: 'about 关于 简历 联系', run: () => navigate('/about') },
     ]
+    const games: Cmd[] = loadWorkbenchGames().map((g) => ({
+      id: 'game-' + g.id,
+      group: '游戏作品',
+      label: g.name,
+      hint: `${g.engine} · ${g.version}`,
+      keywords: `${g.name} ${g.engine} ${g.tags.join(' ')} ${g.pitch} game 游戏`,
+      run: () => navigate('/projects/' + g.id),
+    }))
     const actions: Cmd[] = [
+      {
+        id: 'act-random-post',
+        group: '操作',
+        label: '手气不错 · 随机阅读一篇文章',
+        hint: 'Random',
+        keywords: 'random 随机 文章 手气不错',
+        run: () => {
+          if (ARTICLES.length > 0) {
+            const pick = ARTICLES[Math.floor(Math.random() * ARTICLES.length)]
+            navigate('/post/' + pick.slug)
+          }
+        },
+      },
       { id: 'act-theme', group: '操作', label: '切换明暗主题', keywords: 'theme dark light 主题 明暗 深色 浅色', run: () => toggleTheme() },
       ...CRT_PALETTES.map<Cmd>(p => ({
         id: 'act-crt-' + p.v,
@@ -61,7 +81,7 @@ export default function CommandPalette() {
       })),
       { id: 'act-top', group: '操作', label: '回到顶部', keywords: 'top 顶部 上滚 scroll', run: () => window.scrollTo({ top: 0, behavior: 'smooth' }) },
     ]
-    const posts: Cmd[] = ARTICLES.slice(0, 40).map(a => ({
+    const posts: Cmd[] = ARTICLES.slice(0, 50).map(a => ({
       id: 'post-' + a.slug,
       group: '文章',
       label: a.title,
@@ -71,11 +91,11 @@ export default function CommandPalette() {
     }))
 
     const match = (cmd: Cmd) => {
-      if (!q) return cmd.group !== '文章' // 空输入只显示导航/操作
+      if (!q) return cmd.group !== '文章'
       const hay = cmd.keywords.toLowerCase()
       return hay.includes(q) || hay.startsWith(q)
     }
-    const list = [...nav, ...posts, ...actions].filter(match)
+    const list = [...nav, ...games, ...posts, ...actions].filter(match)
     const scored = [...list].sort((a, b) => {
       const rank = (c: Cmd) => {
         const hay = c.keywords.toLowerCase()

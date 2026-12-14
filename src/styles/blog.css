@@ -1,4 +1,4 @@
-/* 萌神小天博客样式入口 — Studio v4.1 */
+/* 萌神小天博客样式入口 — Studio v5.0 */
 @import './tokens.css';
 @import './base.css';
 @import './components.css';
@@ -6,3 +6,4 @@
 @import './design-system.css';
 @import './workbench.css';
 @import './v4.css';
+@import './v5.css';

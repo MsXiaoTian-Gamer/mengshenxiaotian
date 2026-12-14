@@ -179,9 +179,19 @@ export default function ArchivePage() {
                   return (
                     <div className="archive-item" key={a.path}>
                       <span className="archive-date">{a.date}</span>
+                      <span className="v5-archive-kind">{KIND_LABELS[a.kind] || a.kind}</span>
                       <Link className="archive-link" to={'/post/' + a.slug}>
                         {a.title}
                       </Link>
+                      {a.tags?.length > 0 && (
+                        <span className="v5-archive-tags">
+                          {a.tags.slice(0, 2).map((t) => (
+                            <span key={t} className="v5-archive-tag v4-tag-chip">
+                              #{t}
+                            </span>
+                          ))}
+                        </span>
+                      )}
                       <span className="archive-words">约 {mins} min</span>
                     </div>
                   )

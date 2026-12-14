@@ -1,0 +1,483 @@
+/* Studio v5.0 超级升级样式层 — 氛围光场、交互式游戏橱窗、创作热力图与高级微交互 */
+
+@keyframes v5-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes v5-aurora-shift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -12px, 0) scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v5-fade-in,
+  .v5-hero-aurora {
+    animation: none !important;
+  }
+}
+
+.v5-fade-in {
+  animation: v5-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== 顶部导航配色胶囊 ===== */
+.v5-palette-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.v5-palette-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.v5-palette-dot:hover {
+  transform: scale(1.18);
+}
+
+.v5-palette-dot.is-active {
+  border-color: var(--text-heading);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--brand);
+}
+
+.v5-palette-dot[data-palette='green'] {
+  background: #2c7a4b;
+}
+.v5-palette-dot[data-palette='amber'] {
+  background: #d97706;
+}
+.v5-palette-dot[data-palette='blue'] {
+  background: #1f6f8f;
+}
+
+@media (max-width: 640px) {
+  .v5-palette-pills {
+    display: none;
+  }
+}
+
+/* ===== Hero 环境光场与交互式游戏橱窗 ===== */
+.v5-hero-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.v5-hero-aurora {
+  position: absolute;
+  inset: -40% -20% auto -20%;
+  height: 420px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 40%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 55%),
+    radial-gradient(circle at 80% 25%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 50%);
+  filter: blur(42px);
+  z-index: 0;
+  animation: v5-aurora-shift 14s ease-in-out infinite;
+}
+
+.v5-hero-wrap > .v4-hero {
+  position: relative;
+  z-index: 1;
+}
+
+.v5-spotlight-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-md);
+}
+
+.v5-spotlight-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v5-spotlight-tab {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.v5-spotlight-tab:hover {
+  border-color: var(--brand);
+  color: var(--text-heading);
+}
+
+.v5-spotlight-tab.is-active {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.v5-spotlight-media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+
+.v5-spotlight-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v5-spotlight-media:hover img {
+  transform: scale(1.04);
+}
+
+.v5-spotlight-overlay {
+  position: absolute;
+  inset: auto 10px 10px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(10, 18, 14, 0.72);
+  backdrop-filter: blur(8px);
+  color: #f3f7f4;
+  font-size: 12px;
+}
+
+.v5-spotlight-body h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  color: var(--text-heading);
+}
+
+.v5-spotlight-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.v5-spotlight-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.v5-spotlight-links {
+  display: flex;
+  gap: 8px;
+}
+
+.v5-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--border);
+  color: var(--text-heading);
+  background: var(--surface-alt);
+  transition: all 0.16s ease;
+}
+
+.v5-mini-btn:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.v5-mini-btn.is-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+
+.v5-mini-btn.is-primary:hover {
+  filter: brightness(1.08);
+  color: #fff;
+}
+
+/* ===== 游戏作品展示区引擎筛选 ===== */
+.v5-showcase-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.v5-games-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 960px) {
+  .v5-games-grid-6 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .v5-games-grid-6 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Studio 创作脉冲热力图 ===== */
+.v5-pulse-card {
+  padding: 20px 22px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.v5-pulse-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.v5-pulse-head h3 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  color: var(--text-heading);
+}
+
+.v5-pulse-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.v5-pulse-meta strong {
+  color: var(--text-heading);
+}
+
+.v5-heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.v5-heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  grid-auto-flow: column;
+  gap: 4px;
+  width: max-content;
+}
+
+.v5-heat-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-light);
+  transition: transform 0.12s ease;
+}
+
+.v5-heat-cell:hover {
+  transform: scale(1.25);
+}
+
+.v5-heat-cell[data-level='1'] {
+  background: color-mix(in srgb, var(--brand) 32%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 42%, transparent);
+}
+.v5-heat-cell[data-level='2'] {
+  background: color-mix(in srgb, var(--brand) 62%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.v5-heat-cell[data-level='3'] {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+.v5-pulse-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.v5-heat-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ===== Studio Arcade & Lab 互动实验室双栏横幅 ===== */
+.v5-arcade-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .v5-arcade-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v5-arcade-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    135deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--brand-soft) 36%, var(--surface)) 100%
+  );
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.v5-arcade-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand);
+  box-shadow: var(--shadow-md);
+}
+
+.v5-arcade-card.is-accent {
+  background: linear-gradient(
+    135deg,
+    var(--surface) 0%,
+    color-mix(in srgb, var(--accent-soft) 38%, var(--surface)) 100%
+  );
+}
+
+.v5-arcade-card h3 {
+  margin: 6px 0 6px;
+  font-size: 19px;
+  color: var(--text-heading);
+}
+
+.v5-arcade-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.v5-arcade-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ===== Projects 页面增强搜索栏 ===== */
+.v5-projects-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.v5-projects-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 240px;
+}
+
+.v5-projects-search input {
+  border: none;
+  background: transparent;
+  color: var(--text-heading);
+  font-size: 13.5px;
+  width: 100%;
+  outline: none;
+}
+
+/* ===== 归档列表行徽章增强 ===== */
+.v5-archive-kind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  flex-shrink: 0;
+}
+
+.v5-archive-tags {
+  display: inline-flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.v5-archive-tag {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+@media (max-width: 720px) {
+  .v5-archive-tags {
+    display: none;
+  }
+}
