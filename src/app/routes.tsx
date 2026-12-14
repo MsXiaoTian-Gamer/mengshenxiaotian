@@ -18,6 +18,7 @@ const PongPage = lazy(() => import('../pages/PongPage'))
 const StatsPage = lazy(() => import('../pages/StatsPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const ProjectsPage = lazy(() => import('../pages/ProjectsPage'))
+const WorkbenchPage = lazy(() => import('../pages/WorkbenchPage'))
 /** The route table is the single source for page matching and primary navigation. */
 export const appRoutes: AppRoute[] = [
   { path: '/', element: <HomePage /> },
@@ -27,6 +28,7 @@ export const appRoutes: AppRoute[] = [
   { path: '/archive', element: <ArchivePage />, navLabel: '文章' },
   { path: '/about', element: <AboutPage />, navLabel: '关于' },
   { path: '/projects', element: <ProjectsPage />, navLabel: '项目' },
+  { path: '/workbench', element: <WorkbenchPage />, navLabel: '工作台' },
   { path: '/quiz', element: <QuizPage />, navLabel: '题库' },
   { path: '/play', element: <PlayPage /> },
   { path: '/play/pong', element: <PongPage /> },

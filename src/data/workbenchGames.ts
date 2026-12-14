@@ -1,0 +1,325 @@
+export type GameStatus = 'active' | 'polishing' | 'published' | 'archived'
+
+export interface GameMetric {
+  key: string
+  value: string
+  note?: string
+}
+
+export interface GameDataTable {
+  id: string
+  title: string
+  columns: string[]
+  rows: string[][]
+}
+
+export interface GameChangelogEntry {
+  version: string
+  date: string
+  commit?: string
+  note: string
+}
+
+export interface GameTodo {
+  text: string
+  done: boolean
+}
+
+export interface WorkbenchGame {
+  id: string
+  name: string
+  engine: string
+  status: GameStatus
+  version: string
+  tags: string[]
+  localPath?: string
+  previewUrl?: string
+  pitch: string
+  updatedAt: string
+  metrics: GameMetric[]
+  tables: GameDataTable[]
+  changelog: GameChangelogEntry[]
+  todos: GameTodo[]
+  notes: string
+}
+
+export const WORKBENCH_STORAGE_KEY = 'indie_game_workbench_v1'
+
+export const STATUS_META: Record<GameStatus, { label: string; className: string }> = {
+  active: { label: '开发中', className: 'wb-status-active' },
+  polishing: { label: '打磨中', className: 'wb-status-polishing' },
+  published: { label: '已上线', className: 'wb-status-published' },
+  archived: { label: '已归档', className: 'wb-status-archived' },
+}
+
+export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
+  {
+    id: 'core-train-tycoon',
+    name: '《地心列车：掘进大亨》',
+    engine: 'TapTap Maker (UrhoX Lua 5.4)',
+    status: 'active',
+    version: 'v22.11',
+    tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃'],
+    pitch:
+      '竖屏蒸汽朋克题材增量掘进游戏。融合手动温控钻探、列车车厢编组羁绊、6颗星球跨星系折跃、4×4地心遗迹秘境、盲盒零件升星与 TapTap 全服三榜。',
+    updatedAt: '2026-12-13',
+    metrics: [
+      { key: 'Lua 工程脚本', value: '22 个', note: '核心逻辑与自定义 NanoVG UI 套件' },
+      { key: '可折跃星球', value: '6 颗', note: '地球地壳 ×1.0 → 戴森奇点 ×300.0' },
+      { key: '岩层与 Boss', value: '8 层 / 6 Boss', note: '含钻头温区过载与破甲机制' },
+      {
+        key: '养成与收集',
+        value: '10钻头 · 6车厢 · 6羁绊',
+        note: '6技师 · 6科技 · 9遗物 · 8模组 · 8盲盒件',
+      },
+      {
+        key: '目标与长线',
+        value: '22成就 · 18任务',
+        note: '11里程碑 · 3日常契约 · 6星际天赋 · 7皮肤',
+      },
+      { key: '云端排行榜', value: '3 榜单', note: '综合战力 / 掘进深度 / 深渊竞速' },
+    ],
+    tables: [
+      {
+        id: 'tbl-planets',
+        title: '星球折跃倍率表',
+        columns: ['序号', '星球名称', '永久产出/伤害倍率', '定位阶段'],
+        rows: [
+          ['1', '地球地壳 · 铁锈层', '×1.0', '新手引导与基础车厢成型'],
+          ['2', '火星地幔 · 熔岩层', '×2.8', '首次折跃、技师自动化解锁'],
+          ['3', '木卫二 · 冰晶深渊', '×8.0', '星际科技与遗迹秘境发力期'],
+          ['4', '中子星核 · 暗能奇点', '×25.0', '中后期编组羁绊与盲盒升星'],
+          ['5', '泰坦星 · 液态甲烷海', '×85.0', '高倍率星际天赋叠加'],
+          ['6', '戴森奇点 · 恒星熔炉', '×300.0', '终局冲榜与深渊竞速'],
+        ],
+      },
+      {
+        id: 'tbl-systems',
+        title: '核心系统与内容体量清单',
+        columns: ['模块分类', '内容体量', '核心设计要点'],
+        rows: [
+          ['掘进与钻头', '10 钻头升级 + 8 岩层 + 6 Boss', '手动点击控温（黄金温区）+ 自动推进 DPS'],
+          ['列车车厢', '6 节车厢 + 6 套编组羁绊', '加煤鼓风加速 + 技师自动运转 + 全车厢协同加成'],
+          ['技师与科技', '6 名技师 + 6 项星际科技', '独立星际实验室 UI（TechWidgets.lua）'],
+          ['收集与随机', '9 遗物 + 8 钻头模组 + 8 盲盒零件', '盲盒升星羁绊 + 4×4 遗迹秘境挖宝'],
+          [
+            '外围与留存',
+            '7日签到 + 5远征 + 7皮肤 + 6星际天赋',
+            '11 深度里程碑 + 22 成就 + 18 任务 + 3 日常契约',
+          ],
+          [
+            '社交与排行',
+            'TapTap 云端 3 榜',
+            '综合战力榜 (lb_power)、掘进深度榜 (lb_depth)、深渊竞速榜 (lb_speedrun)',
+          ],
+        ],
+      },
+    ],
+    changelog: [
+      {
+        version: 'v22.11',
+        date: '2026-12-13',
+        commit: '91d82db',
+        note: '全量纯矢量蒸汽黄铜按钮零拉伸版：将 5 套 TexButton 皮肤与 DepthProgressBar 外框全面升级为 NanoVG 纯矢量斜切黄铜与真圆铆钉，任何宽高比下零拉伸变形。',
+      },
+      {
+        version: 'v22.10',
+        date: '2026-12-13',
+        commit: '4443ab7',
+        note: '全弹窗自适应防裁切与排行榜排版修复版：竖屏下小弹窗自动扩展至 90% 宽高防裁切；修复遗迹秘境状态胶囊间距与排行榜分数列竖排折行问题。',
+      },
+      {
+        version: 'v22.9',
+        date: '2026-12-13',
+        commit: '1373ee2',
+        note: '弹窗铆钉青铜标题栏全面修复版：13 个弹窗统一覆写为 NanoVG 定制铆钉青铜铭牌与自适应标题排版。',
+      },
+      {
+        version: 'v22.8',
+        date: '2026-12-13',
+        commit: '0d91488',
+        note: '科技星际实验室专属 UI 重构版：新增 TechWidgets.lua 并接入 PanelCrewTech.lua。',
+      },
+      {
+        version: 'v22.7',
+        date: '2026-12-13',
+        commit: 'bbfcbc1',
+        note: '地心蒸汽盲盒工坊专属 UI 重绘，优化零件升星羁绊总览与抽卡反馈。',
+      },
+      {
+        version: 'v22.6',
+        date: '2026-12-13',
+        commit: '3e7c924',
+        note: '修复自动置顶与强制不自动置顶代码冲突导致的列表滚动抖动。',
+      },
+      {
+        version: 'v22.5',
+        date: '2026-12-13',
+        commit: 'a4953fb',
+        note: '车厢编组与车厢卡片专属蒸汽朋克 UI 重构。',
+      },
+    ],
+    todos: [
+      { text: '真机回归测试 v22.11 全量矢量按钮与 13 个弹窗的显示效果', done: false },
+      { text: '梳理第 4~6 颗星球中后期数值增长曲线与折跃节奏', done: false },
+      { text: '准备 TapTap 商店截图与版本更新日志', done: false },
+    ],
+    notes:
+      '【架构笔记】\n- UI 全面向 NanoVG 程序化矢量绘制迁移（SteampunkWidgets / TechWidgets / RelicMineWidgets），避免整图按钮在非标准宽高比下拉伸。\n- 每次修改脚本后统一通过 TapTap Maker 构建触发云端编译与在线预览校验。',
+  },
+  {
+    id: 'survivor-3d',
+    name: '《星核清道夫》(survivor_3d)',
+    engine: 'TapTap Maker (UrhoX 3D)',
+    status: 'polishing',
+    version: 'v5.0+',
+    tags: ['3D肉鸽', '幸存者', '硬表面机甲', 'Blender'],
+    pitch:
+      '3D 机甲题材肉鸽幸存者，配备 6 台 Blender 硬表面旗舰机甲模型。当前阶段专注整体画面质感、光照材质与战斗特效升级。',
+    updatedAt: '2026-11-28',
+    metrics: [
+      { key: '旗舰机甲数', value: '6 台', note: 'Blender 硬表面建模' },
+      { key: '当前重心', value: '画面升级', note: '材质、光影与战斗视觉表现' },
+      { key: '版本阶段', value: 'v5.0+', note: '核心循环已稳，聚焦美术品质' },
+    ],
+    tables: [
+      {
+        id: 'tbl-mech-focus',
+        title: '视觉打磨重点清单',
+        columns: ['维度', '当前状态', '优化方向'],
+        rows: [
+          ['机甲模型', '6 台硬表面旗舰机甲已入库', '强化金属高光、边缘磨损与自发光层次'],
+          ['场景与光照', '持续迭代中', '提升战场对比度与可读性，避免弹幕糊成一团'],
+          ['战斗反馈', '持续迭代中', '击杀爆裂粒子、镜头微震与命中闪白'],
+        ],
+      },
+    ],
+    changelog: [
+      {
+        version: 'v5.0+',
+        date: '2026-11-28',
+        commit: '-',
+        note: '确立现阶段专注画面与视觉品质升级，集中打磨 6 台旗舰机甲与战场观感。',
+      },
+    ],
+    todos: [
+      { text: '统一 6 台旗舰机甲的 PBR 材质反光与主光角度', done: false },
+      { text: '优化高密度敌群同屏时的特效层级与帧率', done: false },
+    ],
+    notes: '2026-11-28 约定：后续迭代聚焦视觉与画面表现升级。',
+  },
+  {
+    id: 'loot-shoot-extract',
+    name: '《搜打撤》',
+    engine: 'TapTap Maker',
+    status: 'active',
+    version: 'v0.1',
+    tags: ['搜打撤', 'Extraction', '玩法原型'],
+    pitch: '轻量化“搜刮—战斗—撤离”核心玩法原型，验证高风险高回报的单局博弈与背包物资带出体验。',
+    updatedAt: '2026-12-01',
+    metrics: [
+      { key: '开发阶段', value: '原型验证', note: '跑通搜刮/战斗/撤离闭环' },
+      { key: '核心体验', value: '单局博弈', note: '负重/价值与撤离风险权衡' },
+    ],
+    tables: [],
+    changelog: [
+      { version: 'v0.1', date: '2026-12-01', commit: '-', note: '搭建搜打撤基础工程与在线预览环境。' },
+    ],
+    todos: [{ text: '细化物资稀有度梯度与撤离点倒计时压迫感', done: false }],
+    notes: '核心验证点：3~5 分钟一局的快节奏搜打撤爽点设计。',
+  },
+  {
+    id: 'stack-defense',
+    name: '《叠垒防线》',
+    engine: 'TapTap Maker',
+    status: 'polishing',
+    version: 'v1.x',
+    tags: ['下落方块', '策略防线', '休闲'],
+    pitch:
+      '下落方块结合防线构筑的休闲策略游戏。已针对真机（Redmi K80 Pro）完成匀速慢降手感与底部可视区适配。',
+    updatedAt: '2026-11-25',
+    metrics: [
+      { key: '真机适配', value: 'Redmi K80 Pro', note: '底部安全区与可视性已调优' },
+      { key: '手感核心', value: '匀速慢降', note: '降低操作焦虑，强化排布思考' },
+    ],
+    tables: [],
+    changelog: [
+      {
+        version: 'v1.x',
+        date: '2026-11-25',
+        commit: '-',
+        note: '在 Redmi K80 Pro 上完成匀速慢降节奏与底部屏幕可视性专项调优。',
+      },
+    ],
+    todos: [],
+    notes: '保持清晰的底部安全区留白，避免全面屏手势条误触。',
+  },
+  {
+    id: 'million-streamer',
+    name: '《百万粉主播》',
+    engine: 'TapTap Maker',
+    status: 'published',
+    version: 'v1.0',
+    tags: ['模拟经营', '主播题材', '剧情', '已上线TapTap'],
+    previewUrl: 'https://www.taptap.cn/app/976057',
+    pitch:
+      '已上线 TapTap 的主播成长模拟经营游戏，内置 7 档打赏礼物、自动应援体系、8 章主线剧情与转生重开系统。',
+    updatedAt: '2026-11-20',
+    metrics: [
+      { key: '发布状态', value: 'TapTap 已上线', note: '完整闭环作品' },
+      { key: '内容体量', value: '7档礼物 · 8章剧情', note: '含自动应援与转生系统' },
+    ],
+    tables: [],
+    changelog: [
+      {
+        version: 'v1.0',
+        date: '2026-11-20',
+        commit: '-',
+        note: '正式上线 TapTap，包含 7 档礼物、自动应援、8 章剧情与转生系统。',
+      },
+    ],
+    todos: [],
+    notes: '代表作之一，可作为数值成长与剧情节点结合的参考案例。',
+  },
+  {
+    id: 'green-worm-jump',
+    name: '《小绿虫的冒险蹦践》',
+    engine: 'TapTap Maker',
+    status: 'published',
+    version: 'v1.0',
+    tags: ['平台跳跃', '休闲冒险', '已上线TapTap'],
+    pitch: '已上线 TapTap 的轻快休闲平台跳跃冒险游戏，主打简洁上手与跳跃节奏感。',
+    updatedAt: '2026-11-10',
+    metrics: [{ key: '发布状态', value: 'TapTap 已上线', note: '休闲轻度作品' }],
+    tables: [],
+    changelog: [{ version: 'v1.0', date: '2026-11-10', commit: '-', note: '正式上线 TapTap。' }],
+    todos: [],
+    notes: '',
+  },
+  {
+    id: 'the-pet-sand-war',
+    name: '《ThePetSandWar》',
+    engine: 'Unity 6 (C#)',
+    status: 'published',
+    version: 'v1.0',
+    tags: ['Unity 6', '沙盒对战', '宠物', 'WebGL'],
+    previewUrl: 'https://msxiaotian.itch.io/tiny-pet-sand-wars',
+    pitch: '基于 Unity 6 (C#) 开发的宠物沙盒对战项目，展现客户端架构、战斗逻辑与沙盒单位交互能力。',
+    updatedAt: '2026-10-15',
+    metrics: [
+      { key: '技术栈', value: 'Unity 6 / C#', note: '客户端工程项目' },
+      { key: '玩法定位', value: '宠物沙盒对战', note: '多单位 AI 与战场模拟' },
+    ],
+    tables: [],
+    changelog: [
+      {
+        version: 'v1.0',
+        date: '2026-10-15',
+        commit: '-',
+        note: '完成 Unity 6 宠物沙盒对战版本并发布至 itch.io。',
+      },
+    ],
+    todos: [],
+    notes: '可重点记录帧率优化、AI 状态机与对象池等客户端技术亮点。',
+  },
+]
