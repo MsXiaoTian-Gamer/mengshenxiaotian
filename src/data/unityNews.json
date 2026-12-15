@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-14T15:16:56.979954+00:00",
+  "updatedAt": "2026-12-15T20:00:44.832333+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -23,10 +23,31 @@
       "name": "Game Developer",
       "url": "https://www.gamedeveloper.com/rss.xml",
       "ok": true,
-      "count": 2
+      "count": 0
     }
   ],
   "items": [
+    {
+      "title": "2026's brightest stars: Spotlight on our best Industry customer stories",
+      "url": "https://unity.com/blog/best-of-2026-industry-customer-stories",
+      "publishedAt": "2026-12-15T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Stefanie put her Italian-American family in a video game with Unity Spark",
+      "url": "https://unity.com/blog/stefanie-family-game-unity-spark",
+      "publishedAt": "2026-12-14T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Find your video game idea in 10 questions",
+      "url": "https://unity.com/blog/game-idea-generator",
+      "publishedAt": "2026-12-14T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "How Vespertales uses custom flood fill lighting in Unity",
       "url": "https://unity.com/blog/vespertales-flood-fill-light",
@@ -79,6 +100,13 @@
     {
       "title": "Game audio for beginners: sound effects and music",
       "url": "https://unity.com/blog/game-audio-for-beginners",
+      "publishedAt": "2026-12-07T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Starting your first game? It’s time to jump into game physics",
+      "url": "https://unity.com/blog/game-physics-for-beginners",
       "publishedAt": "2026-12-07T00:00:00+00:00",
       "source": "Unity 官方博客",
       "category": "官方资讯"
@@ -2096,34 +2124,6 @@
       "title": "Ocarina of Time remake: subtle, tasteful ground fog...me, an indie dev with no one to stop me:",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpl3x6/ocarina_of_time_remake_subtle_tasteful_ground/",
       "publishedAt": "2026-11-06T19:01:26+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Best Mac that works for building unity iOS builds?",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpkckl/best_mac_that_works_for_building_unity_ios_builds/",
-      "publishedAt": "2026-11-06T18:31:50+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Made a basic first character and combat prototype for my character action game based around teleporting mechanics!",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpjpzg/made_a_basic_first_character_and_combat_prototype/",
-      "publishedAt": "2026-11-06T18:07:58+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Report: Silver Lake and the Saudi Arabia PIF hold talks with Unity to explore acquisition",
-      "url": "https://www.gamedeveloper.com/business/silver-lake-and-the-saudi-arabia-pif-hold-talks-with-unity-to-explore-acquisition",
-      "publishedAt": "2026-11-06T17:57:21+00:00",
-      "source": "Game Developer",
-      "category": "行业媒体"
-    },
-    {
-      "title": "He's not much, but this little dude is starting to grow on me.🌱",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpj489/hes_not_much_but_this_little_dude_is_starting_to/",
-      "publishedAt": "2026-11-06T17:44:40+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
