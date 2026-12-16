@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15T20:00:44.832333+00:00",
+  "updatedAt": "2026-12-16T12:05:19.433676+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -28,8 +28,22 @@
   ],
   "items": [
     {
+      "title": "Our new XR e-book is here: Build XR with Unity: Android XR XREAL AURA",
+      "url": "https://unity.com/blog/our-new-xr-e-book-is-here-build-xr-with-unity:-android-xr-xreal-aura",
+      "publishedAt": "2026-12-16T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
       "title": "2026's brightest stars: Spotlight on our best Industry customer stories",
       "url": "https://unity.com/blog/best-of-2026-industry-customer-stories",
+      "publishedAt": "2026-12-15T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Inside the Unity Spark internal game jam: 5 winners, 5 very different games",
+      "url": "https://unity.com/blog/unity-spark-internal-game-jam-2026",
       "publishedAt": "2026-12-15T00:00:00+00:00",
       "source": "Unity 官方博客",
       "category": "官方资讯"
@@ -2110,20 +2124,6 @@
       "title": "We developed a limb-based combat and mastery system in Unity while combining 2D and 3D art for our first game!",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpmsjj/we_developed_a_limbbased_combat_and_mastery/",
       "publishedAt": "2026-11-06T20:09:00+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "I love creams, so I made puzzle game about it",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xplx8l/i_love_creams_so_i_made_puzzle_game_about_it/",
-      "publishedAt": "2026-11-06T19:33:38+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Ocarina of Time remake: subtle, tasteful ground fog...me, an indie dev with no one to stop me:",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpl3x6/ocarina_of_time_remake_subtle_tasteful_ground/",
-      "publishedAt": "2026-11-06T19:01:26+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
