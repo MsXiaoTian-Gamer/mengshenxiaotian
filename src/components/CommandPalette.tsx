@@ -41,6 +41,7 @@ export default function CommandPalette() {
       { id: 'nav-home', group: '导航', label: '首页', hint: '/', keywords: 'home 首页', run: () => navigate('/') },
       { id: 'nav-projects', group: '导航', label: '游戏作品集', hint: '/projects', keywords: 'projects 作品 游戏 展示', run: () => navigate('/projects') },
       { id: 'nav-workbench', group: '导航', label: '游戏数据工作台', hint: '/workbench', keywords: 'workbench 工作台 数据 数值', run: () => navigate('/workbench') },
+      { id: 'nav-roadmap', group: '导航', label: 'Unity 学习路线关系图', hint: '/unity-roadmap', keywords: 'roadmap 关系图 知识图谱 unity 学习路线 bilibili 视频', run: () => navigate('/unity-roadmap') },
       { id: 'nav-learn', group: '导航', label: 'Unity 学习路线', hint: '/learn', keywords: 'learn 学习路线 unity 阶段 自检 地图', run: () => navigate('/learn') },
       { id: 'nav-archive', group: '导航', label: '文章归档', hint: '/archive', keywords: 'archive 归档 文章 列表', run: () => navigate('/archive') },
       { id: 'nav-quiz', group: '导航', label: 'Unity 面试题库', hint: '/quiz', keywords: 'quiz 八股 unity 题库 面试', run: () => navigate('/quiz') },

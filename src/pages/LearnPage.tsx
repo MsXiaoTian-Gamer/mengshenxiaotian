@@ -50,6 +50,9 @@ export default function LearnPage() {
     <>
       <main className="learn-container" id="mainContent">
         <div className="v4-unity-hub-nav" role="navigation" aria-label="Unity 专栏子导航">
+          <Link to="/unity-roadmap" className="v4-hub-tab">
+            🗺️ 学习路线关系图
+          </Link>
           <Link to="/learn" className="v4-hub-tab is-active">
             🧭 Unity 学习路线
           </Link>

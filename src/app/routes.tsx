@@ -20,6 +20,7 @@ const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const ProjectsPage = lazy(() => import('../pages/ProjectsPage'))
 const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage'))
 const WorkbenchPage = lazy(() => import('../pages/WorkbenchPage'))
+const UnityRoadmapPage = lazy(() => import('../pages/UnityRoadmapPage'))
 
 /** Primary navigation streamlined to 5 focused studio pillars. */
 export const appRoutes: AppRoute[] = [
@@ -28,6 +29,7 @@ export const appRoutes: AppRoute[] = [
   { path: '/projects/:id', element: <ProjectDetailPage /> },
   { path: '/archive', element: <ArchivePage />, navLabel: '文章' },
   { path: '/learn', element: <LearnPage />, navLabel: 'Unity 专栏' },
+  { path: '/unity-roadmap', element: <UnityRoadmapPage /> },
   { path: '/workbench', element: <WorkbenchPage />, navLabel: '工作台' },
   { path: '/about', element: <AboutPage />, navLabel: '关于' },
   { path: '/post/:slug', element: <PostPage /> },
