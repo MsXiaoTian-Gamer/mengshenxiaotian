@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-16T12:05:19.433676+00:00",
+  "updatedAt": "2026-12-17T06:53:13.106339+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,13 @@
     }
   ],
   "items": [
+    {
+      "title": "How to design a recognizable character for your video game",
+      "url": "https://unity.com/blog/design-recognizable-video-game-characters",
+      "publishedAt": "2026-12-17T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "Our new XR e-book is here: Build XR with Unity: Android XR XREAL AURA",
       "url": "https://unity.com/blog/our-new-xr-e-book-is-here-build-xr-with-unity:-android-xr-xreal-aura",
@@ -2117,13 +2124,6 @@
       "title": "[Nov 18 - Dec 18*] Any-engine (Unity Included) Game Jam: $100K in Cash Prizes (sponsored by ElevenLabs, fal.ai and Meshy)",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpmx6j/nov_18_dec_18_anyengine_unity_included_game_jam/",
       "publishedAt": "2026-11-06T20:14:04+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "We developed a limb-based combat and mastery system in Unity while combining 2D and 3D art for our first game!",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpmsjj/we_developed_a_limbbased_combat_and_mastery/",
-      "publishedAt": "2026-11-06T20:09:00+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
