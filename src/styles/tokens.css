@@ -1,258 +1,138 @@
-/* tokens.css — :root / [data-theme=dark] CSS 变量与调色板（PHOSPHOR.SYS 主题令牌） */
-  /* ====== CSS Variables (Light = 清晨打印稿) ====== */
-  :root {
-    --bg: #f4f0e6;
-    --bg-hero: #f4f0e6;
-    --surface: #fbf8f0;
-    --surface-hover: #efe9db;
-    --surface-alt: #f0ebdd;
-    --text: #22311f;
-    --text-heading: #15250f;
-    --text-muted: #4d5c48;
-    --text-secondary: #5f6f57;
-    --text-faint: #5d6b54;
-    --brand: #2c7a4b;
-    --brand-light: #4c9a68;
-    --brand-soft: #dcedd9;
-    --brand-ghost: #f0f7ee;
-    --accent: #b45309;
-    --accent-light: #d97706;
-    --accent-soft: #f6e8d5;
-    --accent-ghost: #faf2e5;
-    --border: #d8d2c2;
-    --border-light: #e4dfd0;
-    --divider-color: #cfc8b4;
-    --focus-ring: rgba(46,125,79,0.30);
-    --shadow-sm: 0 1px 3px rgba(58,64,46,0.12);
-    --shadow: 0 2px 10px rgba(58,64,46,0.14);
-    --shadow-md: 0 6px 20px rgba(58,64,46,0.16);
-    --shadow-lg: 0 12px 36px rgba(58,64,46,0.18);
-    --radius-sm: 6px;
-    --radius: 10px;
-    --radius-lg: 16px;
-    --transition: 0.15s ease;
-    --transition-slow: 0.25s ease;
-    --content-width: 680px;
-    --code-bg: #ece7da;
-    --code-border: #d8d2c2;
-    --kbd-bg: #ece7da;
-    --kbd-border: #cfc8b4;
-    --card-bg: #fbf8f0;
-    --font-display: 'Press Start 2P', monospace;
-    --font-term: 'VT323', 'JetBrains Mono', monospace;
-    --font-mono: 'JetBrains Mono','VT323','SF Mono','Fira Code',monospace;
-    --tag-bg: #dcedd9;
-    --tag-text: #2e7d4f;
-    --table-stripe: #f0ebdd;
-    --scrollbar-thumb: #b9b29c;
-    --scrollbar-track: #efe9db;
-    --sidebar-width: 300px;
-    --scan-opacity: 0.012;
-    /* ====== Tag Color System (Light — 复古打印稿卡带色) ====== */
-    --c-blue:       #3a6d8c;  --c-blue-bg:    #e3ece9;
-    --c-green:      #4a7c59;  --c-green-bg:   #e4ece0;
-    --c-purple:     #7a6395;  --c-purple-bg:  #ebe5ee;
-    --c-orange:     #a8622a;  --c-orange-bg:  #f2e6d8;
-    --c-red:        #a8503e;  --c-red-bg:     #f2e2dd;
-    --c-teal:       #3e7d6e;  --c-teal-bg:    #e1ece7;
-    --c-cyan:       #3d7482;  --c-cyan-bg:    #e1eae8;
-    --c-amber:      #966a1d;  --c-amber-bg:   #f0e8d2;
-    --c-indigo:     #5d668c;  --c-indigo-bg:  #e6e6ee;
-    --c-rose:       #a45870;  --c-rose-bg:    #f0e2e6;
-    --c-default:    #287345;  --c-default-bg: #dcedd9;
-  }
+/* tokens.css — Studio v6.0 独立游戏工作室作品集设计令牌（Obsidian Dark 优先 + Crisp Light） */
 
-  /* ====== Dark Mode (CRT 终端主视觉) ====== */
-  [data-theme="dark"] {
-      --bg: #0a1510;
-      --bg-hero: #0a1510;
-      --surface: #0f1f17;
-      --surface-hover: #142b20;
-      --surface-alt: #0d1c15;
-      --text: #c8e6c9;
-      --text-heading: #eaffe6;
-      --text-muted: #8fbf9a;
-      --text-secondary: #759a80;
-      --text-faint: #5f8f70;
-      --brand: #4ade80;
-      --brand-light: #86efac;
-      --brand-soft: #123524;
-      --brand-ghost: #0e2419;
-      --accent: #fbbf24;
-      --accent-light: #fcd34d;
-      --accent-soft: #3a2e10;
-      --accent-ghost: #2a2210;
-      --border: #1f3a2b;
-      --border-light: #172d21;
-      --divider-color: #274433;
-      --focus-ring: rgba(74,222,128,0.35);
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.45);
-      --shadow: 0 2px 10px rgba(0,0,0,0.5);
-      --shadow-md: 0 6px 20px rgba(0,0,0,0.55);
-      --shadow-lg: 0 12px 36px rgba(0,0,0,0.6);
-      --code-bg: #0b1a12;
-      --code-border: #1f3a2b;
-      --kbd-bg: #0d1c15;
-      --kbd-border: #274433;
-      --card-bg: #0f1f17;
-      --table-stripe: #0b1a12;
-      --scrollbar-thumb: #2c4a3a;
-      --scrollbar-track: #0a1510;
-      --scan-opacity: 0.02;
-      /* ====== Tag Color System (Dark — 复古卡带色深底浅字) ====== */
-      --c-blue:       #7dd3fc;  --c-blue-bg:    #0d2b3a;
-      --c-green:      #57d9a2;  --c-green-bg:   #0c2a20;
-      --c-purple:     #c4b5fd;  --c-purple-bg:  #221b3a;
-      --c-orange:     #fdba74;  --c-orange-bg:  #33200e;
-      --c-red:        #fda4af;  --c-red-bg:     #33181c;
-      --c-teal:       #5eead4;  --c-teal-bg:    #0c2825;
-      --c-cyan:       #67e8f9;  --c-cyan-bg:    #0c2630;
-      --c-amber:      #fcd34d;  --c-amber-bg:   #2e2408;
-      --c-indigo:     #a5b4fc;  --c-indigo-bg:  #1b2038;
-      --c-rose:       #fda4bb;  --c-rose-bg:    #311a28;
-      --c-default:    #86efac;  --c-default-bg: #0e2c1c;
-    }
+/* ====== Light Mode（简洁亮色工作台） ====== */
+:root {
+  --bg: #f6f8fb;
+  --bg-hero: #eef2f8;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --surface-alt: #f4f6fa;
+  --card-bg: #ffffff;
 
-  /* ====== CRT 亮色覆盖 · AMBER（复古暖纸稿，data-crt=amber） ====== */
-  :root[data-crt="amber"] {
-      --bg: #f5f0e2;
-      --bg-hero: #f5f0e2;
-      --surface: #faf5e9;
-      --surface-hover: #efe8d6;
-      --surface-alt: #efe8d6;
-      --text: #3c3018;
-      --text-heading: #2b2010;
-      --text-muted: #6b5a38;
-      --text-secondary: #7d6b45;
-      --text-faint: #7a683f;
-      --brand: #9a5a12;
-      --brand-light: #b8772a;
-      --brand-soft: #f0e2c8;
-      --brand-ghost: #f8f0de;
-      --accent: #a8400f;
-      --accent-light: #c4601f;
-      --accent-soft: #f4e2d2;
-      --accent-ghost: #faefe4;
-      --border: #ddd2ba;
-      --border-light: #e8dfcb;
-      --divider-color: #d2c5a6;
-      --focus-ring: rgba(154, 90, 18, 0.32);
-      --code-bg: #f0e9d8;
-      --code-border: #ddd2ba;
-      --kbd-bg: #f0e9d8;
-      --kbd-border: #d2c5a6;
-      --card-bg: #faf5e9;
-      --table-stripe: #f0e9d8;
-      --scrollbar-thumb: #c4b68e;
-      --scrollbar-track: #efe8d6;
-      --scan-opacity: 0.035;
-      --c-default: #9a5a12;  --c-default-bg: #f0e2c8;
-    }
+  --text: #1e293b;
+  --text-heading: #0b1120;
+  --text-muted: #475569;
+  --text-secondary: #64748b;
+  --text-faint: #94a3b8;
 
-  /* ====== CRT 暗色覆盖 · AMBER（琥珀磷光 CRT） ====== */
-  [data-theme="dark"][data-crt="amber"] {
-      --bg: #150c02;
-      --bg-hero: #150c02;
-      --surface: #201306;
-      --surface-hover: #2a1a0a;
-      --surface-alt: #1a0f04;
-      --text: #f0bc78;
-      --text-heading: #ffe3ad;
-      --text-muted: #b98a4c;
-      --text-secondary: #9c7440;
-      --text-faint: #9a7543;
-      --brand: #ffab3d;
-      --brand-light: #ffc46a;
-      --brand-soft: #3a2408;
-      --brand-ghost: #2a1a06;
-      --accent: #ff7b3d;
-      --accent-light: #ffa06a;
-      --accent-soft: #3a2410;
-      --accent-ghost: #2a1a0c;
-      --border: #3a2a12;
-      --border-light: #2c1f0c;
-      --divider-color: #4a3416;
-      --focus-ring: rgba(255, 171, 61, 0.38);
-      --code-bg: #1a0f04;
-      --code-border: #3a2a12;
-      --kbd-bg: #1f1306;
-      --kbd-border: #4a3416;
-      --card-bg: #201306;
-      --table-stripe: #1a0f04;
-      --scrollbar-thumb: #5a421e;
-      --scrollbar-track: #150c02;
-      --scan-opacity: 0.07;
-      --c-default: #f5c66f;  --c-default-bg: #2a1a08;
-    }
+  --brand: #059669;
+  --brand-light: #10b981;
+  --brand-soft: rgba(5, 150, 105, 0.12);
+  --brand-ghost: rgba(5, 150, 105, 0.06);
 
-  /* ====== CRT 亮色覆盖 · BLUE（冷蓝稿纸，data-crt=blue） ====== */
-  :root[data-crt="blue"] {
-      --bg: #eef1f4;
-      --bg-hero: #eef1f4;
-      --surface: #f6f8fa;
-      --surface-hover: #e6ebef;
-      --surface-alt: #e8edf1;
-      --text: #1c2c3a;
-      --text-heading: #12202c;
-      --text-muted: #52667a;
-      --text-secondary: #607587;
-      --text-faint: #5d7083;
-      --brand: #1f6f8f;
-      --brand-light: #3b8fb2;
-      --brand-soft: #d7e7f0;
-      --brand-ghost: #ebf3f8;
-      --accent: #205aa8;
-      --accent-light: #3c78c4;
-      --accent-soft: #dbe6f5;
-      --accent-ghost: #edf2fa;
-      --border: #c9d4dd;
-      --border-light: #dbe2e9;
-      --divider-color: #bccad6;
-      --focus-ring: rgba(31, 111, 143, 0.32);
-      --code-bg: #e3eaef;
-      --code-border: #c9d4dd;
-      --kbd-bg: #e3eaef;
-      --kbd-border: #bccad6;
-      --card-bg: #f6f8fa;
-      --table-stripe: #e6ebef;
-      --scrollbar-thumb: #a7b8c8;
-      --scrollbar-track: #e8edf1;
-      --scan-opacity: 0.035;
-      --c-default: #1f6f8f;  --c-default-bg: #d7e7f0;
-    }
+  --accent: #d97706;
+  --accent-light: #f59e0b;
+  --accent-soft: rgba(217, 119, 6, 0.12);
+  --accent-ghost: rgba(217, 119, 6, 0.06);
 
-  /* ====== CRT 暗色覆盖 · BLUE（蓝磷 CRT） ====== */
-  [data-theme="dark"][data-crt="blue"] {
-      --bg: #050d16;
-      --bg-hero: #050d16;
-      --surface: #0a1826;
-      --surface-hover: #10202f;
-      --surface-alt: #081420;
-      --text: #a7d6f2;
-      --text-heading: #d9f1ff;
-      --text-muted: #6d9dc0;
-      --text-secondary: #5c85a5;
-      --text-faint: #54809f;
-      --brand: #58b8ff;
-      --brand-light: #8fd0ff;
-      --brand-soft: #0d2c45;
-      --brand-ghost: #09203a;
-      --accent: #4dd6e8;
-      --accent-light: #7fe6f2;
-      --accent-soft: #0c3640;
-      --accent-ghost: #092a33;
-      --border: #16354d;
-      --border-light: #10293d;
-      --divider-color: #1b415c;
-      --focus-ring: rgba(88, 184, 255, 0.38);
-      --code-bg: #081420;
-      --code-border: #16354d;
-      --kbd-bg: #0a1826;
-      --kbd-border: #1b415c;
-      --card-bg: #0a1826;
-      --table-stripe: #081420;
-      --scrollbar-thumb: #24506e;
-      --scrollbar-track: #050d16;
-      --scan-opacity: 0.07;
-      --c-default: #8fd0ff;  --c-default-bg: #0d2c45;
-    }
+  --glow-violet: rgba(124, 58, 237, 0.12);
+  --glow-emerald: rgba(16, 185, 129, 0.14);
+
+  --border: #e2e8f0;
+  --border-light: #edf2f7;
+  --divider-color: #cbd5e1;
+  --focus-ring: rgba(5, 150, 105, 0.28);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.12);
+
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --transition: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-slow: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  --content-width: 720px;
+  --code-bg: #f1f5f9;
+  --code-border: #e2e8f0;
+  --kbd-bg: #f1f5f9;
+  --kbd-border: #cbd5e1;
+  --table-stripe: #f8fafc;
+  --scrollbar-thumb: #cbd5e1;
+  --scrollbar-track: #f1f5f9;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  --font-display: var(--font-sans);
+
+  --tag-bg: rgba(5, 150, 105, 0.1);
+  --tag-text: #047857;
+
+  /* 语义色板（Light） */
+  --c-blue: #2563eb;    --c-blue-bg: rgba(37, 99, 235, 0.1);
+  --c-green: #059669;   --c-green-bg: rgba(5, 150, 105, 0.1);
+  --c-purple: #7c3aed;  --c-purple-bg: rgba(124, 58, 237, 0.1);
+  --c-orange: #ea580c;  --c-orange-bg: rgba(234, 88, 12, 0.1);
+  --c-red: #dc2626;     --c-red-bg: rgba(220, 38, 38, 0.1);
+  --c-teal: #0d9488;    --c-teal-bg: rgba(13, 148, 136, 0.1);
+  --c-cyan: #0891b2;    --c-cyan-bg: rgba(8, 145, 178, 0.1);
+  --c-amber: #d97706;   --c-amber-bg: rgba(217, 119, 6, 0.1);
+  --c-indigo: #4f46e5;  --c-indigo-bg: rgba(79, 70, 229, 0.1);
+  --c-rose: #e11d48;    --c-rose-bg: rgba(225, 29, 72, 0.1);
+  --c-default: #059669; --c-default-bg: rgba(5, 150, 105, 0.1);
+}
+
+/* ====== Dark Mode（主视觉 · 独立游戏工作室沉浸黑） ====== */
+[data-theme="dark"] {
+  --bg: #07090f;
+  --bg-hero: #0a0e18;
+  --surface: #0e1320;
+  --surface-hover: #151c2e;
+  --surface-alt: #111827;
+  --card-bg: #0f1524;
+
+  --text: #cbd5e1;
+  --text-heading: #f8fafc;
+  --text-muted: #94a3b8;
+  --text-secondary: #64748b;
+  --text-faint: #475569;
+
+  --brand: #10f29c;
+  --brand-light: #5ef7bd;
+  --brand-soft: rgba(16, 242, 156, 0.13);
+  --brand-ghost: rgba(16, 242, 156, 0.06);
+
+  --accent: #fbbf24;
+  --accent-light: #fde047;
+  --accent-soft: rgba(251, 191, 36, 0.14);
+  --accent-ghost: rgba(251, 191, 36, 0.06);
+
+  --glow-violet: rgba(139, 92, 246, 0.18);
+  --glow-emerald: rgba(16, 242, 156, 0.15);
+
+  --border: rgba(148, 163, 184, 0.14);
+  --border-light: rgba(148, 163, 184, 0.08);
+  --divider-color: rgba(148, 163, 184, 0.24);
+  --focus-ring: rgba(16, 242, 156, 0.3);
+
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.65);
+
+  --code-bg: #0b101b;
+  --code-border: rgba(148, 163, 184, 0.16);
+  --kbd-bg: #141c2f;
+  --kbd-border: rgba(148, 163, 184, 0.22);
+  --table-stripe: rgba(255, 255, 255, 0.025);
+  --scrollbar-thumb: rgba(148, 163, 184, 0.25);
+  --scrollbar-track: #07090f;
+
+  --tag-bg: rgba(16, 242, 156, 0.12);
+  --tag-text: #5ef7bd;
+
+  /* 语义色板（Dark） */
+  --c-blue: #60a5fa;    --c-blue-bg: rgba(96, 165, 250, 0.14);
+  --c-green: #34d399;   --c-green-bg: rgba(52, 211, 153, 0.14);
+  --c-purple: #c084fc;  --c-purple-bg: rgba(192, 132, 252, 0.15);
+  --c-orange: #fb923c;  --c-orange-bg: rgba(251, 146, 60, 0.14);
+  --c-red: #f87171;     --c-red-bg: rgba(248, 113, 113, 0.14);
+  --c-teal: #2dd4bf;    --c-teal-bg: rgba(45, 212, 191, 0.14);
+  --c-cyan: #38bdf8;    --c-cyan-bg: rgba(56, 189, 248, 0.14);
+  --c-amber: #fbbf24;   --c-amber-bg: rgba(251, 191, 36, 0.14);
+  --c-indigo: #818cf8;  --c-indigo-bg: rgba(129, 140, 248, 0.15);
+  --c-rose: #fb7185;    --c-rose-bg: rgba(251, 113, 133, 0.15);
+  --c-default: #10f29c; --c-default-bg: rgba(16, 242, 156, 0.13);
+}

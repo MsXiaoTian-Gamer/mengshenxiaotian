@@ -1,35 +1,34 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>萌神小天 - 独立游戏开发博客</title>
-  <meta name="description" content="萌神小天的独立游戏开发博客，分享Unity学习、游戏开发和独立游戏心得">
-  <meta property="og:site_name" content="萌神小天">
-  <meta property="og:title" content="萌神小天 - 独立游戏开发博客">
-  <meta property="og:description" content="萌神小天的独立游戏开发博客，分享Unity学习、游戏开发和独立游戏心得">
+  <title>萌神小天 · Indie Game Studio</title>
+  <meta name="description" content="萌神小天的独立游戏工作室与技术博客：Unity 6 客户端工程、TapTap Maker 作品集与 Unity 学习路线地图">
+  <meta property="og:site_name" content="萌神小天 Studio">
+  <meta property="og:title" content="萌神小天 · Indie Game Studio">
+  <meta property="og:description" content="萌神小天的独立游戏工作室与技术博客：Unity 6 客户端工程、TapTap Maker 作品集与 Unity 学习路线地图">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:url" content="https://msxiaotian.top/">
   <meta property="og:image" content="https://msxiaotian.top/og-banner.png">
-  <meta name="theme-color" content="#0a1510">
+  <meta name="theme-color" content="#07090f">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="/icon.svg">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="萌神小天 - 独立游戏开发博客">
-  <meta name="twitter:description" content="萌神小天的独立游戏开发博客，分享Unity学习、游戏开发和独立游戏心得">
+  <meta name="twitter:title" content="萌神小天 · Indie Game Studio">
+  <meta name="twitter:description" content="萌神小天的独立游戏工作室与技术博客：Unity 6 客户端工程、TapTap Maker 作品集与 Unity 学习路线地图">
   <meta name="twitter:image" content="https://msxiaotian.top/og-banner.png">
   <link rel="alternate" type="application/rss+xml" title="萌神小天 - 独立游戏开发博客" href="/feed.xml">
   <link rel="preconnect" href="https://giscus.app">
   <script>
-    // 主题预载：避免刷新闪烁（localStorage blog_theme 优先）
+    // 默认深色工作室主题，若用户手动切换过浅色则尊重 localStorage
     (function () {
       try {
         var saved = localStorage.getItem('blog_theme');
-        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-        else document.documentElement.removeAttribute('data-theme');
+        if (saved === 'light') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme', 'dark');
       } catch (e) {}
     })();
   </script>

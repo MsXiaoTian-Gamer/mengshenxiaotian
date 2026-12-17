@@ -22,16 +22,16 @@ const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage'))
 const WorkbenchPage = lazy(() => import('../pages/WorkbenchPage'))
 const UnityRoadmapPage = lazy(() => import('../pages/UnityRoadmapPage'))
 
-/** Primary navigation streamlined to 5 focused studio pillars. */
+/** 主导航精简聚焦 5 大核心板块，其余深层页面保留可访问路由 */
 export const appRoutes: AppRoute[] = [
   { path: '/', element: <HomePage /> },
   { path: '/projects', element: <ProjectsPage />, navLabel: '作品' },
   { path: '/projects/:id', element: <ProjectDetailPage /> },
   { path: '/archive', element: <ArchivePage />, navLabel: '文章' },
-  { path: '/learn', element: <LearnPage />, navLabel: 'Unity 专栏' },
-  { path: '/unity-roadmap', element: <UnityRoadmapPage /> },
+  { path: '/unity-roadmap', element: <UnityRoadmapPage />, navLabel: 'Unity 路线图' },
   { path: '/workbench', element: <WorkbenchPage />, navLabel: '工作台' },
   { path: '/about', element: <AboutPage />, navLabel: '关于' },
+  { path: '/learn', element: <LearnPage /> },
   { path: '/post/:slug', element: <PostPage /> },
   { path: '/unity-daily', element: <UnityDailyPage /> },
   { path: '/quiz', element: <QuizPage /> },

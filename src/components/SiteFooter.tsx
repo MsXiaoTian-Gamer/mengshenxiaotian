@@ -17,31 +17,31 @@ export default function SiteFooter() {
             <span className="v4-brand-pill">STUDIO</span>
           </Link>
           <p className="v4-footer-desc">
-            独立游戏开发者与 Unity 客户端探索者。记录从玩法原型、数值架构到 TapTap 上线发布的实战手记。
+            独立游戏工作室与 Unity 客户端技术博客。记录玩法原型、数值架构、性能优化与 TapTap 商业化上线实战。
           </p>
           <div className="v4-footer-badges">
-            <span>🎮 {DEFAULT_WORKBENCH_GAMES.length} 款作品</span>
-            <span>✍️ {ARTICLES.length} 篇文章</span>
+            <span>🎮 {DEFAULT_WORKBENCH_GAMES.length} 款自研作品</span>
+            <span>✍️ {ARTICLES.length} 篇实战文章</span>
           </div>
         </div>
 
         <div className="v4-footer-cols">
           <div className="v4-footer-col">
-            <h3>内容探索</h3>
-            <Link to="/archive">全部文章</Link>
+            <h3>核心板块</h3>
             <Link to="/projects">游戏作品集</Link>
-            <Link to="/learn">Unity 学习路线</Link>
-            <Link to="/unity-daily">Unity 日报</Link>
-          </div>
-          <div className="v4-footer-col">
-            <h3>工具与互动</h3>
+            <Link to="/archive">全部文章</Link>
             <Link to="/workbench">游戏数据工作台</Link>
-            <Link to="/quiz">Unity 面试题库</Link>
-            <Link to="/stats">站点统计</Link>
-            <Link to="/about">关于我</Link>
+            <Link to="/about">关于工作室</Link>
           </div>
           <div className="v4-footer-col">
-            <h3>社交与订阅</h3>
+            <h3>Unity 专栏</h3>
+            <Link to="/unity-roadmap">Unity 技能路线地图</Link>
+            <Link to="/learn">阶段自检清单</Link>
+            <Link to="/quiz">Unity 面试题库</Link>
+            <Link to="/unity-daily">Unity 每日资讯</Link>
+          </div>
+          <div className="v4-footer-col">
+            <h3>关注与订阅</h3>
             <a href="https://github.com/MsXiaoTian-Gamer" target="_blank" rel="noopener noreferrer">
               GitHub ↗
             </a>

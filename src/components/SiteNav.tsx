@@ -2,31 +2,14 @@ import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { ThemeToggleButton } from './widgets'
 import { primaryNavRoutes } from '../app/routes'
-import { getCrt, setCrt, type CrtPalette } from '../lib/theme'
-
-const PALETTES: { id: CrtPalette; label: string }[] = [
-  { id: 'green', label: '磷光绿' },
-  { id: 'amber', label: '琥珀暖光' },
-  { id: 'blue', label: '蓝磷冷光' },
-]
 
 export default function SiteNav() {
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [palette, setPalette] = useState<CrtPalette>(() => getCrt())
   const { pathname } = useLocation()
 
   useEffect(() => {
     setMobileOpen(false)
   }, [pathname])
-
-  useEffect(() => {
-    const onCrt = (e: Event) => {
-      const detail = (e as CustomEvent<CrtPalette>).detail
-      if (detail) setPalette(detail)
-    }
-    window.addEventListener('crt:change', onCrt)
-    return () => window.removeEventListener('crt:change', onCrt)
-  }, [])
 
   const openCommandPalette = () => {
     const event = new KeyboardEvent('keydown', {
@@ -73,24 +56,6 @@ export default function SiteNav() {
             <span className="v4-cmd-text">搜索</span>
             <kbd>⌘K</kbd>
           </button>
-
-          <div className="v5-palette-pills" role="group" aria-label="切换站点配色">
-            {PALETTES.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                data-palette={p.id}
-                className={`v5-palette-dot ${palette === p.id ? 'is-active' : ''}`}
-                title={`配色：${p.label}`}
-                aria-label={`切换到${p.label}配色`}
-                aria-pressed={palette === p.id}
-                onClick={() => {
-                  setCrt(p.id)
-                  setPalette(p.id)
-                }}
-              />
-            ))}
-          </div>
 
           <ThemeToggleButton className="site-nav-theme v4-theme-btn" />
 
