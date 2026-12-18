@@ -61,6 +61,117 @@ export const STATUS_META: Record<GameStatus, { label: string; className: string 
 
 export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
   {
+    id: 'city-skylines-2d',
+    name: '《筑城物语：晴雨都会》（2D 城市天际线）',
+    engine: 'TapTap Maker (UrhoX Lua 5.4)',
+    status: 'active',
+    version: 'v1.0.2',
+    tags: ['城市建造', '模拟经营', '横屏', '无限区块', '动态天气'],
+    localPath: '/Users/a1234/TapTapMakerProjects/city-skylines-2d',
+    previewUrl: 'https://www.taptap.cn/qrcode/miniapp?id=tapmctas87hhixtcfj&type=develop&version_id=872799',
+    coverImage: 'https://img.tapimg.com/market/images/ef4719159691d7db73760cadfc67eac4.png',
+    screenshots: [
+      {
+        url: 'https://img.tapimg.com/market/images/ef4719159691d7db73760cadfc67eac4.png',
+        caption: '《筑城物语：晴雨都会》TapTap 官方主图标',
+      },
+      { url: '/games/city-skylines-2d/bldg_tower_landmark.png', caption: '天际地标建筑（Nano Banana 统一画风）' },
+      { url: '/games/city-skylines-2d/bldg_res_hi.png', caption: '高密度公寓住宅（Lv.3 城市解锁）' },
+      { url: '/games/city-skylines-2d/bldg_com_hi.png', caption: '高密中心商圈建筑' },
+      { url: '/games/city-skylines-2d/bldg_power_solar.png', caption: '光伏电站与市政基建设施' },
+    ],
+    pitch:
+      '横屏 2D 斜俯视城市建造模拟游戏。采用随机种子无限区块流式加载与 Soft-Top 三档视角切换，完整还原 RCI/办公区划、水电污环卫管网、4 部门预算与市政贷款、6 种动态天气配乐、3 大行政分区与 9 类数据热力视图，并针对 20:9/19.5:9 横屏手机与 4:3 平板完成响应式 HUD 适配。',
+    updatedAt: '2026-12-18',
+    metrics: [
+      { key: 'Lua 工程脚本', value: '16 个 · 15,451 行', note: 'scripts/City/ 模块化架构（AI/天气/音频/渲染/存档）' },
+      { key: '建造与规划工具', value: '29 种', note: '6 类区划（低高密住宅/商业/工业/办公）+ 基建公服地标' },
+      { key: '城市里程碑', value: '6 阶段', note: '拓荒村落 (0) → 天际大都市 (1,000 人)' },
+      { key: '动态天气与视图', value: '6 天气 · 9 视图', note: '晴/阴/雨/暴风雨/雾/雪联动发电用水与配乐' },
+      { key: '市政治理体系', value: '3 分区 · 4 法令', note: '3 项片区法令 + 4 部门预算（50%~150%）+ 市政贷款' },
+      { key: '市长任务链', value: '6 主线任务', note: '破土通路 → 水电先行 → 初建家园 → 天际盛景' },
+    ],
+    tables: [
+      {
+        id: 'tbl-city-milestones',
+        title: '城市里程碑成长阶梯',
+        columns: ['等级', '阶段称号', '目标人口', '市政奖励拨款'],
+        rows: [
+          ['Lv.1', '拓荒村落', '0', '¥0（初始启动资金 ¥60,000）'],
+          ['Lv.2', '兴旺小镇', '80', '¥8,000'],
+          ['Lv.3', '繁华市镇', '180', '¥16,000（解锁高密住宅/商圈/办公区）'],
+          ['Lv.4', '区域中心', '360', '¥28,000'],
+          ['Lv.5', '现代都会', '650', '¥45,000'],
+          ['Lv.6', '天际大都市', '1,000', '¥80,000'],
+        ],
+      },
+      {
+        id: 'tbl-city-systems',
+        title: '核心模拟系统架构清单',
+        columns: ['系统模块', '对应脚本', '核心机制与亮点'],
+        rows: [
+          ['无限区块与地图', 'World.lua / Noise.lua / TerrainRenderer.lua', '8×8 区块按视口流式生成，流动河水、原木清理与西侧高速引桥接入'],
+          ['RCI 与经济系统', 'CitySystems.lua / Config.lua', '6 类区划产销平衡、5%~18% 税率、4 部门预算、市政贷款与硬核前期经济曲线'],
+          ['市民与交通 AI', 'CitizenAI.lua', '9 种状态机（建造/通勤/休闲/归家）、昼夜作息、道路 1.75x 提速与车流渲染'],
+          ['动态天气与配乐', 'WeatherSystem.lua / WeatherAudio.lua', '晴/阴/雨/暴风雨/雾/雪马尔可夫转移，联动光伏产能、供水需求与环境音效'],
+          ['可视化与交互 HUD', 'Renderer.lua / RendererOverlays.lua / HUD.lua', '9 种数据热力图层、Soft-Top 三档俯角、撤销/新手引导、点击房屋双通道问题诊断'],
+          ['行政治理与存档', 'HUDModals.lua / SaveSystem.lua / WorldTools.lua', '3 大行政分区（湖滨新区/CBD/科创园）、4 项全市法令、6 步市长任务链与本地存档'],
+        ],
+      },
+    ],
+    changelog: [
+      {
+        version: 'v1.0.2',
+        date: '2026-12-18',
+        commit: '0b6933c',
+        note: '慢节奏慢升级成长曲线与点击房屋双通道醒目问题诊断，提升城建经营反馈清晰度。',
+      },
+      {
+        version: 'v1.0.2',
+        date: '2026-12-18',
+        commit: '3d2ae12',
+        note: '新增街景路边电杆、自由选址基建、开局暂停与流动河水；完成全量素材重制与硬核前期经济曲线调优。',
+      },
+      {
+        version: 'v1.0.1',
+        date: '2026-12-18',
+        commit: '2ca5f4f',
+        note: '实装交互音效、撤销操作、新手引导与 6 类新建筑贴图，完成脚本模块化拆分并修复种子与开荒荒废问题。',
+      },
+      {
+        version: 'v1.0.1',
+        date: '2026-12-18',
+        commit: '27ca571',
+        note: '优化 UI 遮挡排版与高速路牌避让，平衡中后期 RCI 需求与建筑废弃数值。',
+      },
+      {
+        version: 'v1.0.0',
+        date: '2026-12-18',
+        commit: '6b77ffd',
+        note: '实装动态天气配乐、完整天际线六大核心系统与现代 HUD 界面。',
+      },
+      {
+        version: 'v0.9.5',
+        date: '2026-12-17',
+        commit: '816e6a1',
+        note: '统一 Nano Banana 画风，新增马路外 2 格可建、市政法令、市长任务链与世界飘字提示。',
+      },
+      {
+        version: 'v0.9.2',
+        date: '2026-12-17',
+        commit: '0b2e8bb',
+        note: '完成 20:9/19.5:9 横屏手机与 4:3 横屏平板的响应式 HUD 布局适配。',
+      },
+    ],
+    todos: [
+      { text: '补充横屏实机全景截图替换默认画廊建筑单图', done: false },
+      { text: '完善 TapTap 商店页简介与横竖版宣传图素材', done: false },
+      { text: '真机压测 1,000 人口大都市阶段帧率与市民 AI 开销', done: false },
+    ],
+    notes:
+      '【项目档案】\n- TapTap Maker Project ID: m_msyh（App ID: 1175897，MiniApp ID: tapmctas87hhixtcfj）。\n- 采用五层渲染架构（L0 碰撞 / L1 地表与区划 / L2 建筑底座 / L3 动态实体与车流 / L4 天气与昼夜光影）。\n- 经济模型紧贴《城市：天际线》紧缩开局：初始 ¥60,000，需通过 50%~150% 分项预算和适度税率平稳渡过前期收支平衡点。',
+  },
+  {
     id: 'core-train-tycoon',
     name: '《地心列车：掘进大亨》',
     engine: 'TapTap Maker (UrhoX Lua 5.4)',
