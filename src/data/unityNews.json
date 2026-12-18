@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17T06:53:13.106339+00:00",
+  "updatedAt": "2026-12-18T06:15:49.823778+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -30,6 +30,20 @@
     {
       "title": "How to design a recognizable character for your video game",
       "url": "https://unity.com/blog/design-recognizable-video-game-characters",
+      "publishedAt": "2026-12-17T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Difficulty and balancing in video games: What to change",
+      "url": "https://unity.com/blog/difficulty-and-balancing-in-video-games",
+      "publishedAt": "2026-12-17T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "Our commitment to meeting you where you work",
+      "url": "https://unity.com/blog/unity-pipeline-meet-you-where-you-work",
       "publishedAt": "2026-12-17T00:00:00+00:00",
       "source": "Unity 官方博客",
       "category": "官方资讯"
@@ -2110,20 +2124,6 @@
       "title": "I'm working on a game with weird parkour and a giant spider (Fallgrade).",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpp8f5/im_working_on_a_game_with_weird_parkour_and_a/",
       "publishedAt": "2026-11-06T21:50:23+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Underwater Enemy AI",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpo8q6/underwater_enemy_ai/",
-      "publishedAt": "2026-11-06T21:08:56+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "[Nov 18 - Dec 18*] Any-engine (Unity Included) Game Jam: $100K in Cash Prizes (sponsored by ElevenLabs, fal.ai and Meshy)",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpmx6j/nov_18_dec_18_anyengine_unity_included_game_jam/",
-      "publishedAt": "2026-11-06T20:14:04+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
