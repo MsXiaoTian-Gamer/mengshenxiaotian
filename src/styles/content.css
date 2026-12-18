@@ -61,9 +61,10 @@
 
 .projects-page h1 {
   margin: 0 0 0.6rem;
-  font-size: clamp(1.8rem, 3.2vw, 2.5rem);
-  font-weight: 850;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.8rem, 3.2vw, 2.45rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--text-heading);
 }
 
@@ -72,6 +73,7 @@
   max-width: 680px;
   color: var(--text-muted);
   font-size: 0.96rem;
+  text-wrap: pretty;
 }
 
 .projects-overview {
@@ -90,6 +92,7 @@
 .projects-overview strong {
   color: var(--brand);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   margin-right: 0.2rem;
 }
 
@@ -118,6 +121,11 @@
   border-radius: var(--radius-sm);
   color: var(--text-muted);
   min-width: 240px;
+  transition: border-color var(--transition);
+}
+
+.v5-projects-search:focus-within {
+  border-color: var(--brand);
 }
 
 .v5-projects-search input {
@@ -372,8 +380,10 @@
 
 .archive-title {
   margin: 0 0 0.35rem;
-  font-size: clamp(1.75rem, 3vw, 2.35rem);
-  font-weight: 850;
+  font-size: clamp(1.75rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--text-heading);
 }
 
@@ -381,6 +391,7 @@
   margin: 0;
   color: var(--text-muted);
   font-size: 0.94rem;
+  text-wrap: pretty;
 }
 
 .archive-stats {
@@ -394,6 +405,7 @@
 .archive-stats strong {
   color: var(--brand);
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .archive-search {
@@ -405,6 +417,11 @@
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+  transition: border-color var(--transition);
+}
+
+.archive-search:focus-within {
+  border-color: var(--brand);
 }
 
 .archive-search span {
@@ -625,9 +642,11 @@
 
 .art-header h1 {
   margin: 0 0 0.75rem;
-  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
-  font-weight: 850;
-  line-height: 1.25;
+  font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+  font-weight: 800;
+  line-height: 1.26;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
   color: var(--text-heading);
 }
 
@@ -635,7 +654,8 @@
   margin: 0 0 1rem;
   font-size: 1rem;
   color: var(--text-muted);
-  line-height: 1.7;
+  line-height: 1.72;
+  text-wrap: pretty;
 }
 
 .art-meta {
@@ -643,6 +663,7 @@
   flex-wrap: wrap;
   gap: 0.75rem 1.25rem;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.8rem;
   color: var(--text-secondary);
   margin-bottom: 1rem;
@@ -711,9 +732,11 @@
 }
 
 .art-content {
+  max-width: 72ch;
   font-size: var(--article-font-size, 16px);
   line-height: 1.85;
   color: var(--text);
+  text-wrap: pretty;
 }
 
 .art-body h2 {

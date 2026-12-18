@@ -28,7 +28,7 @@ export default function ArchivePage() {
   }, [])
 
   useEffect(() => {
-    setPageMeta('文章归档 - 萌神小天')
+    setPageMeta('文章归档 - 萌神小天', '按主题、标签和年份索引全部独立游戏开发日志与 Unity 客户端技术文章')
   }, [])
 
   const filtered = useMemo(
@@ -53,9 +53,8 @@ export default function ArchivePage() {
       <main className="archive-container" id="mainContent">
         <div className="archive-heading">
           <div>
-            <p className="archive-kicker">THE JOURNAL / INDEX</p>
             <h1 className="archive-title">文章归档</h1>
-            <p className="archive-intro">按主题和年份，找到你想读的开发记录。</p>
+            <p className="archive-intro">按主题、标签与年份索引全部开发日志与技术沉淀。</p>
           </div>
           <div className="archive-stats" aria-label="归档统计">
             <span>
