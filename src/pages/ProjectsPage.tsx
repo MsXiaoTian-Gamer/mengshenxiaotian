@@ -113,7 +113,12 @@ export default function ProjectsPage() {
           return (
             <article
               key={game.id}
-              className={`project-card ${isFeatured ? 'project-card-featured' : ''}`}
+              className={`project-card st-fx-card ${isFeatured ? 'project-card-featured' : ''}`}
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect()
+                e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`)
+                e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`)
+              }}
             >
               {game.coverImage && (
                 <Link to={`/projects/${game.id}`} className="v4-card-cover-wrap">

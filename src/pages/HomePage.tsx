@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
+import AmbientCanvas from '../components/AmbientCanvas'
 import { ARTICLES_SORTED } from '../data/articles'
 import { POST_MINUTES } from '../data/generated-meta'
 import { loadWorkbenchGames, STATUS_META } from '../data/workbenchGames'
+import {
+  handleSpotlightLeave,
+  handleSpotlightMove,
+  useCountUp,
+  useScrollReveal,
+} from '../hooks/useStudioMotion'
 import { KIND_LABELS } from '../lib/blog'
 import { setPageMeta } from '../lib/seo'
 import { reportSiteVisit } from '../lib/stats'
@@ -29,6 +36,13 @@ export default function HomePage() {
   const latestArticles = useMemo(() => ARTICLES_SORTED.slice(0, 6), [])
   const publishedCount = games.filter((g) => g.status === 'published').length
 
+  const animGames = useCountUp(games.length, 800)
+  const animPublished = useCountUp(publishedCount, 900)
+  const animArticles = useCountUp(ARTICLES_SORTED.length, 1000)
+  const animDays = useCountUp(getOnlineDays(), 1100)
+
+  useScrollReveal([games.length, latestArticles.length])
+
   useEffect(() => {
     setPageMeta(
       '萌神小天 · Indie Game Studio',
@@ -53,21 +67,26 @@ export default function HomePage() {
 
   return (
     <main className="st-home" id="mainContent">
+      {/* 交互式粒子星场画布 */}
+      <div className="st-ambient-wrap">
+        <AmbientCanvas />
+      </div>
+
       <div className="st-container">
         {/* ====== HERO ====== */}
         <section className="st-hero">
-          <div className="st-hero-pill">
+          <div className="st-hero-pill st-reveal" style={{ '--reveal-delay': '0ms' } as CSSProperties}>
             <span className="st-hero-pill-dot" aria-hidden="true" />
             <span>INDIE GAME STUDIO · UNITY 6 &amp; TAPTAP MAKER</span>
           </div>
-          <h1 className="st-hero-title">
+          <h1 className="st-hero-title st-reveal" style={{ '--reveal-delay': '70ms' } as CSSProperties}>
             把好玩的点子，做成
             <em>真正能上手玩的游戏</em>。
           </h1>
-          <p className="st-hero-desc">
+          <p className="st-hero-desc st-reveal" style={{ '--reveal-delay': '140ms' } as CSSProperties}>
             你好，我是萌神小天——独立游戏创作者与 Unity 客户端开发者。这里陈列我亲手打磨的商业化小游戏与 Unity 6 工程作品，并持续沉淀面向游戏开发者的实战文章与交互式学习地图。
           </p>
-          <div className="st-hero-actions">
+          <div className="st-hero-actions st-reveal" style={{ '--reveal-delay': '210ms' } as CSSProperties}>
             <Link to="/projects" className="v4-btn v4-btn-primary">
               🎮 探索游戏作品集 →
             </Link>
@@ -79,21 +98,25 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="st-telemetry" aria-label="工作室核心数据">
+          <div
+            className="st-telemetry st-reveal"
+            style={{ '--reveal-delay': '280ms' } as CSSProperties}
+            aria-label="工作室核心数据"
+          >
             <div className="st-tele-item">
-              <span className="st-tele-val">{String(games.length).padStart(2, '0')}</span>
+              <span className="st-tele-val">{String(animGames).padStart(2, '0')}</span>
               <span className="st-tele-label">收录自研游戏作品</span>
             </div>
             <div className="st-tele-item">
-              <span className="st-tele-val">{String(publishedCount).padStart(2, '0')}</span>
+              <span className="st-tele-val">{String(animPublished).padStart(2, '0')}</span>
               <span className="st-tele-label">TapTap / itch.io 已上线</span>
             </div>
             <div className="st-tele-item">
-              <span className="st-tele-val">{ARTICLES_SORTED.length}</span>
+              <span className="st-tele-val">{animArticles}</span>
               <span className="st-tele-label">技术与开发日志文章</span>
             </div>
             <div className="st-tele-item">
-              <span className="st-tele-val">{getOnlineDays()}d</span>
+              <span className="st-tele-val">{animDays}d</span>
               <span className="st-tele-label">工作室持续迭代天数</span>
             </div>
           </div>
@@ -101,7 +124,7 @@ export default function HomePage() {
 
         {/* ====== 旗舰与精选作品展柜 ====== */}
         <section className="st-section" aria-labelledby="home-games-title">
-          <div className="st-sec-head">
+          <div className="st-sec-head st-reveal">
             <div>
               <span className="v4-kicker">FEATURED PORTFOLIO</span>
               <h2 id="home-games-title" className="st-sec-title">
@@ -114,7 +137,11 @@ export default function HomePage() {
           </div>
 
           {flagship && (
-            <article className="st-spotlight">
+            <article
+              className="st-spotlight st-fx-card st-reveal"
+              onMouseMove={(e) => handleSpotlightMove(e, false)}
+              onMouseLeave={handleSpotlightLeave}
+            >
               <Link to={`/projects/${flagship.id}`} className="st-spotlight-media">
                 {flagship.coverImage ? (
                   <img src={flagship.coverImage} alt={`${flagship.name} 封面`} />
@@ -169,10 +196,16 @@ export default function HomePage() {
           )}
 
           <div className="st-game-grid">
-            {showcaseGames.map((game) => {
+            {showcaseGames.map((game, i) => {
               const st = STATUS_META[game.status]
               return (
-                <article key={game.id} className="st-game-card">
+                <article
+                  key={game.id}
+                  className="st-game-card st-fx-card st-reveal"
+                  style={{ '--reveal-delay': `${i * 80}ms` } as CSSProperties}
+                  onMouseMove={(e) => handleSpotlightMove(e, true)}
+                  onMouseLeave={handleSpotlightLeave}
+                >
                   <Link to={`/projects/${game.id}`} className="st-game-cover">
                     {game.coverImage ? (
                       <img src={game.coverImage} alt={`${game.name} 封面`} loading="lazy" />
@@ -215,7 +248,7 @@ export default function HomePage() {
 
         {/* ====== UNITY 开发者枢纽（交互式技能地图 + 每日一题） ====== */}
         <section className="st-section" aria-labelledby="home-unity-title">
-          <div className="st-sec-head">
+          <div className="st-sec-head st-reveal">
             <div>
               <span className="v4-kicker">UNITY DEVELOPER HUB</span>
               <h2 id="home-unity-title" className="st-sec-title">
@@ -228,7 +261,11 @@ export default function HomePage() {
           </div>
 
           <div className="st-bento-2">
-            <div className="st-bento-card st-bento-roadmap">
+            <div
+              className="st-bento-card st-bento-roadmap st-fx-card st-reveal"
+              onMouseMove={(e) => handleSpotlightMove(e, false)}
+              onMouseLeave={handleSpotlightLeave}
+            >
               <div>
                 <span className="v4-kicker">INTERACTIVE SKILL MAP · 20 NODES</span>
                 <h3>Unity 学习路线交互式世界地图</h3>
@@ -254,7 +291,12 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="st-bento-card">
+            <div
+              className="st-bento-card st-fx-card st-reveal"
+              style={{ '--reveal-delay': '100ms' } as CSSProperties}
+              onMouseMove={(e) => handleSpotlightMove(e, false)}
+              onMouseLeave={handleSpotlightLeave}
+            >
               <div>
                 <span className="v4-kicker">
                   DAILY UNITY QUIZ · DAY {String(dayNo).padStart(3, '0')}
@@ -295,7 +337,7 @@ export default function HomePage() {
 
         {/* ====== 最新开发手记 ====== */}
         <section className="st-section" aria-labelledby="home-articles-title">
-          <div className="st-sec-head">
+          <div className="st-sec-head st-reveal">
             <div>
               <span className="v4-kicker">DEVLOGS &amp; ARTICLES</span>
               <h2 id="home-articles-title" className="st-sec-title">
@@ -308,8 +350,15 @@ export default function HomePage() {
           </div>
 
           <div className="st-article-grid">
-            {latestArticles.map((art) => (
-              <Link key={art.slug} to={`/post/${art.slug}`} className="st-article-card">
+            {latestArticles.map((art, i) => (
+              <Link
+                key={art.slug}
+                to={`/post/${art.slug}`}
+                className="st-article-card st-fx-card st-reveal"
+                style={{ '--reveal-delay': `${(i % 2) * 70}ms` } as CSSProperties}
+                onMouseMove={(e) => handleSpotlightMove(e, false)}
+                onMouseLeave={handleSpotlightLeave}
+              >
                 <div className="st-article-meta">
                   <span className="st-article-kind">{KIND_LABELS[art.kind] || art.kind}</span>
                   <span>{art.date}</span>
