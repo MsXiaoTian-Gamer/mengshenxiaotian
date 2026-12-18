@@ -11,6 +11,15 @@ export default function SiteNav() {
     setMobileOpen(false)
   }, [pathname])
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
+
   const openCommandPalette = () => {
     const event = new KeyboardEvent('keydown', {
       key: 'k',
@@ -64,6 +73,7 @@ export default function SiteNav() {
             className={'v4-mobile-toggle' + (mobileOpen ? ' is-open' : '')}
             aria-label={mobileOpen ? '关闭导航菜单' : '打开导航菜单'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             onClick={() => setMobileOpen((v) => !v)}
           >
             <span />
@@ -74,7 +84,7 @@ export default function SiteNav() {
       </div>
 
       {mobileOpen && (
-        <nav className="v4-mobile-drawer" aria-label="移动端导航">
+        <nav id="mobile-nav-drawer" className="v4-mobile-drawer" aria-label="移动端导航">
           {primaryNavRoutes.map(({ path, navLabel }) => (
             <NavLink
               key={path}

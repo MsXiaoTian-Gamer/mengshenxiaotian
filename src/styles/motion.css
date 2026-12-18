@@ -1,10 +1,10 @@
-/* motion.css — Studio v6.1 高级动效与微交互系统（GPU 加速 · 遵循 prefers-reduced-motion） */
+/* motion.css — Web Craft Studio 克制动效系统（聚焦主展台 · 零模糊重绘 · 遵循 prefers-reduced-motion） */
 
-/* ====== 路由切换页面入场动效 ====== */
+/* ====== 路由切换轻量入场 ====== */
 @keyframes st-page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -13,21 +13,22 @@
 }
 
 .v4-app-main > * {
-  animation: st-page-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: st-page-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* ====== 粒子星场画布与动态极光 ====== */
+/* ====== 粒子星场画布（仅作首屏氛围底纹） ====== */
 .st-ambient-wrap {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 760px;
+  height: 680px;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  opacity: 0.72;
+  -webkit-mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 50%, transparent 100%);
 }
 
 .st-ambient-canvas {
@@ -36,53 +37,7 @@
   display: block;
 }
 
-@keyframes st-aurora-drift {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0) scale(1);
-  }
-  50% {
-    transform: translateX(-46%) translateY(18px) scale(1.06);
-  }
-}
-
-.st-home::before {
-  animation: st-aurora-drift 14s ease-in-out infinite;
-}
-
-/* ====== 品牌呼吸信标与流光渐变标题 ====== */
-@keyframes st-pulse-beacon {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent), 0 0 12px var(--brand);
-  }
-  50% {
-    box-shadow: 0 0 0 7px color-mix(in srgb, var(--brand) 0%, transparent), 0 0 16px var(--brand);
-  }
-}
-
-.st-hero-pill-dot {
-  animation: st-pulse-beacon 2.4s ease-in-out infinite;
-}
-
-@keyframes st-gradient-shift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-.st-hero-title em {
-  background-size: 220% 220%;
-  animation: st-gradient-shift 6.5s ease-in-out infinite;
-}
-
-/* ====== 主按钮扫光动效 ====== */
+/* ====== 主按钮克制扫光 ====== */
 .v4-btn-primary {
   position: relative;
   overflow: hidden;
@@ -98,11 +53,11 @@
   background: linear-gradient(
     110deg,
     transparent,
-    rgba(255, 255, 255, 0.42),
+    rgba(255, 255, 255, 0.36),
     transparent
   );
   transform: skewX(-22deg);
-  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: left 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -110,19 +65,19 @@
   left: 135%;
 }
 
-/* ====== 光标追踪聚光灯 + 3D 微倾斜卡片 ====== */
+/* ====== 焦点作品卡片：光标聚光灯 + 轻量 3D 倾斜 ====== */
 .st-fx-card {
   position: relative;
   --mx: 50%;
   --my: 50%;
   --rx: 0deg;
   --ry: 0deg;
-  transform: perspective(950px) rotateX(var(--rx)) rotateY(var(--ry));
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry));
   transform-style: preserve-3d;
   transition:
-    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.24s ease,
-    box-shadow 0.28s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.26s ease;
 }
 
 .st-fx-card::before {
@@ -131,12 +86,12 @@
   inset: 0;
   border-radius: inherit;
   background: radial-gradient(
-    360px circle at var(--mx) var(--my),
-    color-mix(in srgb, var(--brand) 15%, transparent),
+    320px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--brand) 13%, transparent),
     transparent 68%
   );
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.24s ease;
   pointer-events: none;
   z-index: 2;
 }
@@ -145,21 +100,21 @@
   opacity: 1;
 }
 
-/* 封面斜向反光扫过 */
+/* 封面斜向光泽扫过 */
 .st-game-cover::after,
-.st-spotlight-media::after,
+.st-stage-media::after,
 .v4-card-cover-wrap::after {
   content: '';
   position: absolute;
   inset: 0;
   background: linear-gradient(
     120deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.14) 48%,
+    transparent 24%,
+    rgba(255, 255, 255, 0.12) 50%,
     transparent 76%
   );
   transform: translateX(-115%);
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
@@ -168,58 +123,42 @@
 }
 
 .st-game-card:hover .st-game-cover::after,
-.st-spotlight:hover .st-spotlight-media::after,
+.st-hero-stage:hover .st-stage-media::after,
 .project-card:hover .v4-card-cover-wrap::after {
   transform: translateX(115%);
 }
 
-/* ====== 滚动视口交错浮现（Scroll Reveal） ====== */
+/* ====== 视口浮现（去 blur 零重绘开销） ====== */
 .st-reveal {
   opacity: 0;
-  transform: translateY(22px);
-  filter: blur(4px);
+  transform: translateY(14px);
   transition:
-    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
 .st-reveal.is-revealed {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
-/* 遥测数据条悬浮微亮 */
-.st-tele-item {
-  padding: 0.35rem 0.5rem;
-  border-radius: var(--radius-sm);
-  transition: background var(--transition), transform var(--transition);
-}
-
-.st-tele-item:hover {
-  background: var(--surface-hover);
-  transform: translateY(-2px);
-}
-
-.st-tele-val {
+.st-tele-val,
+.st-article-date,
+.st-article-read,
+.wb-ver-chip {
   font-variant-numeric: tabular-nums;
 }
 
 /* ====== 无障碍减动效降级 ====== */
 @media (prefers-reduced-motion: reduce) {
-  .v4-app-main > *,
-  .st-home::before,
-  .st-hero-pill-dot,
-  .st-hero-title em {
+  .v4-app-main > * {
     animation: none !important;
   }
 
   .st-reveal {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
   }
 
