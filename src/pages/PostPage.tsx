@@ -9,7 +9,7 @@ import { enhanceMarkdownDom, renderMarkdownHtml, copyText, buildDescription } fr
 import { setPageMeta } from '../lib/seo'
 import { getTheme, ensureHljsCss } from '../lib/theme'
 import { reportArticleView, fetchRemoteStats } from '../lib/stats'
-import { ReadingRail, TableOfContents, type TocItem } from '../components/post/ArticleOutline'
+import { TableOfContents, type TocItem } from '../components/post/ArticleOutline'
 import { GiscusComments, LikeButton } from '../components/post/PostEngagement'
 
 function slugifyHeading(text: string): string {
@@ -81,7 +81,6 @@ function PostArticle({ article }: { article: ArticleMeta }) {
   const [lightboxSrc, setLightboxSrc] = useState<{ src: string; alt: string } | null>(null)
   const [fontSize, setFontSize] = useState(16)
   const [focusMode, setFocusMode] = useState(false)
-  const [readingProgress, setReadingProgress] = useState(0)
   const tocIds = useMemo(() => toc.map((t) => t.id), [toc])
   const active = useScrollSpy(tocIds)
 
@@ -101,29 +100,6 @@ function PostArticle({ article }: { article: ArticleMeta }) {
   const prev = index > 0 ? ARTICLES_SORTED[index - 1] : null
   const next = index >= 0 && index < ARTICLES_SORTED.length - 1 ? ARTICLES_SORTED[index + 1] : null
 
-  useEffect(() => {
-    const updateProgress = () => {
-      const body = bodyRef.current
-      if (!body || !html) {
-        setReadingProgress(0)
-        return
-      }
-      const start = body.getBoundingClientRect().top + window.scrollY
-      const end = start + body.offsetHeight - window.innerHeight
-      const span = Math.max(1, end - start)
-      const progress = Math.round(
-        Math.min(100, Math.max(0, ((window.scrollY - start) / span) * 100)),
-      )
-      setReadingProgress(progress)
-    }
-    updateProgress()
-    window.addEventListener('scroll', updateProgress, { passive: true })
-    window.addEventListener('resize', updateProgress)
-    return () => {
-      window.removeEventListener('scroll', updateProgress)
-      window.removeEventListener('resize', updateProgress)
-    }
-  }, [html])
 
   useEffect(() => {
     setPageMeta(article.title + ' - 萌神小天', buildDescription(POST_SUMMARY[article.slug] || ''), {
@@ -324,13 +300,6 @@ function PostArticle({ article }: { article: ArticleMeta }) {
               <div className="art-body" ref={bodyRef} onClick={onBodyClick}></div>
             </div>
           </div>
-          <ReadingRail
-            items={toc}
-            activeId={active}
-            onNavigate={onTocClick}
-            progress={readingProgress}
-            minutes={time}
-          />
         </div>
 
         <div className="art-footer" style={{ display: 'block' }}>

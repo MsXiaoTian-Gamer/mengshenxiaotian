@@ -726,8 +726,7 @@
 
 .article-reading-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 2.5rem;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 

@@ -538,8 +538,8 @@ body.reading-focus .art-content { max-width: 720px; }
 body.reading-focus .site-nav { display: none !important; }
 
 /* Long-form reading rail */
-.art-container { max-width: 1180px; }
-.article-reading-layout { display: grid; grid-template-columns: minmax(0, 740px) 196px; justify-content: center; align-items: start; gap: 28px; }
+.art-container { max-width: 900px; }
+.article-reading-layout { display: grid; grid-template-columns: minmax(0, 740px); justify-content: center; align-items: start; }
 .article-main-column { min-width: 0; }
 .article-main-column > .toc { width: 100%; }
 .article-reading-rail { position: sticky; top: 84px; margin-top: 8px; padding: 17px 14px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-sm); }
