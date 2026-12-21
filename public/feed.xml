@@ -7,11 +7,11 @@
 <language>zh-CN</language>
 <atom:link href="https://msxiaotian.top/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>UrhoX 高性能 ECS 框架开源：解决 TapTap 制造割草/弹幕掉帧与 GC 卡顿</title>
+    <title>UrhoX 高性能 ECS 框架开源（v1.1.0）：解决 TapTap 制造割草/弹幕掉帧与 GC 卡顿</title>
     <link>https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</link>
     <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</guid>
     <pubDate>Sun, 20 Dec 2026 16:00:00 GMT</pubDate>
-    <description>UrhoX 高性能 ECS 框架开源：解决 TapTap 制造割草/弹幕掉帧与 GC 卡顿 最近在用 TapTap 制造（底层引擎 UrhoX + Lua 5.4） 折腾割草、弹幕和肉鸽类原型时，踩了一个非常典型的性能坑：只要同屏敌人和子弹一超过几百个，AI 默认生成的面向对象（OOP）代码就会开始明显掉帧，甚至每隔两三秒直接「画面定格」一下。 为了彻底解决 UrhoX 下的高频逻辑与 Lua GC 痛点，我整理并开源了一套 UrhoX 高性能 ECS 框架 + AI Agent Skill（ urhox ecs framework ） ——既是一套零依赖、可直接 require 的 Lua …</description>
+    <description>UrhoX 高性能 ECS 框架开源（v1.1.0）：解决 TapTap 制造割草/弹幕掉帧与 GC 卡顿 最近在用 TapTap 制造（底层引擎 UrhoX + Lua 5.4） 折腾割草、弹幕和肉鸽类原型时，踩了一个非常典型的性能坑：只要同屏敌人和子弹一超过几百个，AI 默认生成的面向对象（OOP）代码就会开始明显掉帧，甚至每隔两三秒直接「画面定格」一下。 为了彻底解决 UrhoX 下的高频逻辑与 Lua GC 痛点，我整理并开源了一套 UrhoX 高性能 ECS 框架 + AI Agent Skill（ urhox ecs framework v1.1.0） ——既是一套零依赖、可直接 …</description>
   </item>
   <item>
     <title>《百万粉主播》大版本更新：星途企划开启！</title>
