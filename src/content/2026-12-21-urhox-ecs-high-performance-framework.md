@@ -1,4 +1,4 @@
-# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.1.2）
+# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.2.0）
 
 > 开源项目介绍：一套专门针对 **UrhoX 引擎（Lua 5.4）** 和 **TapTap 制造** 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data-Oriented）结构，核心只有 7 个纯 Lua 文件，既可以直接 `require` 进项目，也可以作为 Skill 装给 AI 编程工具使用。
 
@@ -11,7 +11,7 @@
 把 Profiler 和代码翻一遍，卡顿基本都出在四个地方：
 
 - **嵌套 Table 查表**：每个实体都是 `{ pos = { x, y }, vel = { vx, vy } }`，上千个实体每帧遍历都在不停做哈希查找和指针跳跃；
-- **热循环隐式分配触发 GC**：每帧在循环里临时建 `{}`、拼空间哈希字符串 `cx .. "," .. cy`、或者反复 `Vector3(x, y, z)`，几秒就能攒出一波 Full GC 停顿；
+- **热循环隐式分配触发 GC**：每帧在循环里临时建 `{}`、拼空间哈希字符串 `cx .. "," .. cy`、或者反复创建 `Quaternion(...)` / `Color(...)` / `nvgRGBA(...)` 等 tolua 对象，几秒就能攒出一波 Full GC 停顿；
 - **O(N²) 暴力碰撞**：200 颗子弹 × 800 个敌人就是 16 万次距离计算，单帧预算直接被打穿；
 - **滥用节点与逐个绘制**：UrhoX 的 `scene:CreateChild()` 默认是 `REPLICATED` 模式，给每颗子弹建一个 Node，或者在循环里逐个调 `nvgBeginPath()` / `nvgFill()`，跨 C++/Lua 边界开销非常高。
 
@@ -23,12 +23,12 @@
 
 | 模块 / 特性 | 作用 | 说明 |
 | --- | --- | --- |
-| 64-bit 分代 Entity ID | 实体标识与防悬空 | 用 `(gen << 24) \| idx` 打包成一个整数，实体本身不占 Table 内存；读写/删全链路校验分代 ID |
-| SoA + SparseSet 双存储 | 组件数据管理 | 坐标、速度、血量等高频数值走 SoA 连续平行数组；AI 状态、标签等低频复杂数据走 SparseSet |
+| 64-bit 分代 Entity ID | 实体标识与防悬空 | 用 `(gen << 24) \| idx` 打包成一个整数，实体本身不占 Table 内存；读写、删除与节点绑定全链路校验分代 ID |
+| SoA + SparseSet 双存储 | 组件数据管理 | 坐标、速度、血量等高频数值走 SoA 连续平行数组；AI 状态、标签等低频复杂数据走 SparseSet（`dense` + `data` + `sparse`） |
 | 64-bit 空间哈希 | 邻域与碰撞查询 | 位打包整数格键，零字符串拼接；帧间复用桶数组，支持 `shrink()` 与 `stats()` |
-| 固定步长 + 双缓冲销毁 | 系统调度与生命周期 | 固定 `input → fixed_update → collision → cleanup → render_sync` 五阶段；Ping-Pong 双缓冲排空链式销毁 |
+| 固定步长 + 双缓冲销毁 | 系统调度与生命周期 | 固定 `input → fixed_update → collision → cleanup → render_sync` 五阶段；`World:step()` 末尾自动 Ping-Pong 双缓冲 `flush()` |
 | 零 GC 帧内事件缓冲 | 命中/伤害/音效通知 | `events.lua` 用平行数组存单帧事件（最多 4 个标量载荷），替代闭包回调和临时事件表 |
-| 2D / 3D 渲染桥接 | UrhoX 渲染解耦 | `Bridge2D` 支持 NanoVG 单路径批绘制（`NanoVGRender` 生命周期）与 Sprite2D 节点池；`Bridge3D` 支持 `LOCAL` 节点池（`SetDeepEnabled` / `ResetDeepEnabled`） |
+| 2D / 3D 渲染桥接 | UrhoX 渲染解耦 | `Bridge2D` 支持 NanoVG 单路径批绘制（`NanoVGRender` 生命周期）与 `StaticSprite2D` 节点池；`Bridge3D` 支持 `LOCAL` 节点池（`SetDeepEnabled` / `ResetDeepEnabled`） |
 
 一个小细节：`clearEntities()` 重开对局时会保留并递增 `generations`，这样上一局残留的旧 Entity ID 不会误伤到新一局刚生成的实体。
 
@@ -97,7 +97,7 @@ skills/urhox-ecs-framework/
 │  ├─ spatial_hash.lua       # 64-bit 位打包零 GC 空间哈希（支持 shrink / stats）
 │  ├─ events.lua             # 零 GC 帧内事件缓冲（SoA 平行数组）
 │  ├─ pool.lua               # 通用对象池
-│  ├─ bridge_2d.lua          # NanoVG 单路径合批绘制 + Sprite2D LOCAL 节点池
+│  ├─ bridge_2d.lua          # NanoVG 单路径合批绘制 + StaticSprite2D LOCAL 节点池
 │  └─ bridge_3d.lua          # 按 prefab 分桶的 3D LOCAL 节点池与批量变换同步
 ├─ references/               # 架构指南、性能清单与迁移参考
 └─ scripts/
@@ -115,15 +115,19 @@ examples/
 | `spatial_hash.lua` | 按 `cellSize` 切分二维网格，提供半径查询和桶复用，避免 O(N²) 全量遍历 |
 | `events.lua` | 承载单帧内的命中、飘字、音效与特效事件，`push()` / `clear()` 全程零表分配 |
 | `pool.lua` | 复用的轻量对象池，处理非 ECS 层的临时对象复用 |
-| `bridge_2d.lua` / `bridge_3d.lua` | 连接 ECS 逻辑与 UrhoX 场景渲染，支持 `bindWorld(world)` 自动归还、`releaseAll()` 切场景一键回收，以及 `SetDeepEnabled(false)` / `ResetDeepEnabled()` 子树池化 |
+| `bridge_2d.lua` / `bridge_3d.lua` | 连接 ECS 逻辑与 UrhoX 场景渲染，支持 `bindWorld(world)` 自动归还、`releaseAll()` 一键回收、`acquireNode()` 分代存活校验与 `SetDeepEnabled(false)` / `ResetDeepEnabled()` 子树池化 |
 
 ## 五、几个实现要点
 
-- **64-bit 分代校验防悬空引用**：Lua 5.4 原生支持 64 位整数和位运算，把 `index`（低 24 位）和 `generation`（中 24 位）拼在一起，既省内存又快。v1.1.1 把 `setSoA()` / `setComponent()` 写入路径也补上了 `isAlive()` 分代校验，加上原本的 `has()`、`getComponent()`、`getSoAIndex()`、`remove*()` 和 `Bridge:release()`，旧 ID 既读不到也写不进去，不会污染复用槽位。
+- **全链路 64-bit 分代校验防悬空引用**：Lua 5.4 原生支持 64 位整数和位运算，把 `index`（低 24 位）和 `generation`（中 24 位）拼在一起，既省内存又快。v1.2.0 在 `setSoA()` / `setComponent()`、`has()`、`getComponent()`、`getSoAIndex()`、`remove*()`、`Bridge:acquireNode()` 和 `Bridge:release()` 全链路都做了存活与分代校验，旧 ID 既读不到也写不进去，不会污染复用槽位。
 - **高频走 SoA，低频走 SparseSet**：不是所有组件都适合拆成平行数组。移动、速度、血量这种每帧全量扫的数据放 SoA，连续数组遍历对缓存最友好；像状态机、标签、配置表引用这种低频字段放 SparseSet，增删 O(1)（Swap-and-Pop）且代码写起来更顺手。
 - **空间哈希不拼字符串**：很多 Lua 空间哈希习惯用 `cx .. "," .. cy` 当 key，每帧塞上千个实体就会产生几千个短命字符串。这里直接用位打包 `((cx & 0x7FFFFFFF) << 31) | (cy & 0x7FFFFFFF)` 做整数 key，覆盖 ±10 亿格且零 GC；波次间隙再调一次 `shrink()` 就能回收空桶。
-- **Ping-Pong 双缓冲延迟销毁**：遍历组件时直接删实体很容易把数组下标搞乱，所以统一走 `destroyDeferred()` 在阶段末尾 `flush()`。Ping-Pong 双缓冲保证哪怕在 `onDestroy` 回调里又连锁销毁了子实体，同一帧也会全部排空，不会漏删或污染队列。
-- **逻辑层不碰 UrhoX `Node`（v1.1.1 渲染坑已修）**：2D 大量弹幕/小怪直接走 `Bridge2D` 的 `drawNanoVGCircleBatch` 合并单路径绘制，但注意在 UrhoX 里 NanoVG 必须在 `SubscribeToEvent(vg, "NanoVGRender", ...)` 回调中用 `nvgBeginFrame` / `nvgEndFrame` 包围调用，不能放在 `Update` 或 `render_sync` 里；带多子节点的 Sprite2D / 3D prefab 池化回收时，v1.1.1 统一改用 `SetDeepEnabled(false)` 隐藏整棵子树、复用时用 `ResetDeepEnabled()` 恢复，避免 `SetEnabled(false)` 漏掉子节点渲染。
+- **Ping-Pong 双缓冲延迟销毁**：遍历组件时直接删实体很容易把数组下标搞乱，所以统一走 `destroyDeferred()`，使用 `World:step()` 时会在 `cleanup` 阶段结束后自动触发一次 Ping-Pong 双缓冲 `flush()`——哪怕在 `onDestroy` 回调里又连锁销毁了子实体，同一帧也会全部排空，不需要在 `cleanup` 系统内重复手动调 `flush()`。
+- **贴合 UrhoX 真实运行时的几个坑（v1.2.0 已收口）**：
+  - NanoVG 批绘制必须在 `SubscribeToEvent(vg, "NanoVGRender", handler)`（先声明回调再订阅）内用 `nvgBeginFrame` / `nvgEndFrame` 包围调用，不能放在 `Update` 或 `render_sync` 里；
+  - 2D 精灵节点池里 `Sprite2D` 是 Resource 而非组件，需要挂载 `StaticSprite2D` 组件再调用 `SetSprite(...)`；
+  - 多节点 prefab 池化回收统一用 `SetDeepEnabled(false)` 隐藏整棵子树、复用时用 `ResetDeepEnabled()` 恢复，避免 `SetEnabled(false)` 漏掉子节点渲染；
+  - `Vector2`/`Vector3` 是 UrhoX 的 Lua 原生值类型（须整体 `SetPosition(...)` 写回），`Quaternion`/`Color`/`nvgRGBA` 才需要模块级缓存复用，帧间隔用 `eventData:GetFloat("TimeStep")` 读取。
 
 ## 六、自检测试与后续可以怎么玩
 
