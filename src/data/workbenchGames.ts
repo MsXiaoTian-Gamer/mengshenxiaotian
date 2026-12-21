@@ -62,64 +62,93 @@ export const STATUS_META: Record<GameStatus, { label: string; className: string 
 export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
   {
     id: 'city-skylines-2d',
-    name: '《筑城物语：晴雨都会》（2D 城市天际线）',
+    name: '《晴雨海湾物语》（原 2D 城市天际线）',
     engine: 'TapTap Maker (UrhoX Lua 5.4)',
-    status: 'active',
-    version: 'v1.0.2',
-    tags: ['城市建造', '模拟经营', '横屏', '无限区块', '动态天气'],
+    status: 'polishing',
+    version: 'v1.0.6',
+    tags: ['城市建造', '海滨度假湾', '模拟经营', '横屏', 'HDR光影', '动态天气'],
     localPath: '/Users/a1234/TapTapMakerProjects/city-skylines-2d',
-    previewUrl: 'https://www.taptap.cn/qrcode/miniapp?id=tapmctas87hhixtcfj&type=develop&version_id=872799',
-    coverImage: 'https://img.tapimg.com/market/images/ef4719159691d7db73760cadfc67eac4.png',
+    previewUrl: 'https://www.taptap.cn/qrcode/miniapp?id=tapmctas87hhixtcfj&type=develop&version_id=891337',
+    coverImage: '/games/city-skylines-2d/cover_horizontal_16x9.jpg',
     screenshots: [
+      { url: '/games/city-skylines-2d/cover_horizontal_16x9.jpg', caption: '《晴雨海湾物语》v1.0.6 横版主封面（16:9）' },
+      { url: '/games/city-skylines-2d/screenshot_1_daytime_bay.jpg', caption: '实机截图 1 · 白昼晴雨海湾全景' },
+      { url: '/games/city-skylines-2d/screenshot_2_sunset_godrays.jpg', caption: '实机截图 2 · 黄昏丁达尔光束与水面波光' },
+      { url: '/games/city-skylines-2d/screenshot_3_rainy_night_hdr.jpg', caption: '实机截图 3 · 雨夜 HDR 泛光与霓虹车灯反射' },
+      { url: '/games/city-skylines-2d/screenshot_4_bay_report.jpg', caption: '实机截图 4 · 海湾经营中心与财务报表' },
       {
         url: 'https://img.tapimg.com/market/images/ef4719159691d7db73760cadfc67eac4.png',
-        caption: '《筑城物语：晴雨都会》TapTap 官方主图标',
+        caption: 'TapTap 官方主图标',
       },
-      { url: '/games/city-skylines-2d/bldg_tower_landmark.png', caption: '天际地标建筑（Nano Banana 统一画风）' },
-      { url: '/games/city-skylines-2d/bldg_res_hi.png', caption: '高密度公寓住宅（Lv.3 城市解锁）' },
-      { url: '/games/city-skylines-2d/bldg_com_hi.png', caption: '高密中心商圈建筑' },
-      { url: '/games/city-skylines-2d/bldg_power_solar.png', caption: '光伏电站与市政基建设施' },
     ],
     pitch:
-      '横屏 2D 斜俯视城市建造模拟游戏。采用随机种子无限区块流式加载与 Soft-Top 三档视角切换，完整还原 RCI/办公区划、水电污环卫管网、4 部门预算与市政贷款、6 种动态天气配乐、3 大行政分区与 9 类数据热力视图，并针对 20:9/19.5:9 横屏手机与 4:3 平板完成响应式 HUD 适配。',
-    updatedAt: '2026-12-18',
+      '横屏 2D 手绘治愈风海滨度假湾建造经营游戏（原《筑城物语：晴雨都会》全面焕新）。采用随机种子无限区块流式加载、3 档开局难度与 10 级成长里程碑（最高十万晴雨湾）；实装 RCI/办公区划、立体交通与水电污环卫管网、6 种动态天气 × NanoVG HDR 电影级光影（丁达尔光束/水面波光/雨夜车灯反射）、8 项海湾合作邀约、3 种恶劣天气护航考验、55 项图鉴成就收藏与 TapTap 激励视频发奖。',
+    updatedAt: '2026-12-20',
     metrics: [
-      { key: 'Lua 工程脚本', value: '16 个 · 15,451 行', note: 'scripts/City/ 模块化架构（AI/天气/音频/渲染/存档）' },
-      { key: '建造与规划工具', value: '29 种', note: '6 类区划（低高密住宅/商业/工业/办公）+ 基建公服地标' },
-      { key: '城市里程碑', value: '6 阶段', note: '拓荒村落 (0) → 天际大都市 (1,000 人)' },
-      { key: '动态天气与视图', value: '6 天气 · 9 视图', note: '晴/阴/雨/暴风雨/雾/雪联动发电用水与配乐' },
-      { key: '市政治理体系', value: '3 分区 · 4 法令', note: '3 项片区法令 + 4 部门预算（50%~150%）+ 市政贷款' },
-      { key: '市长任务链', value: '6 主线任务', note: '破土通路 → 水电先行 → 初建家园 → 天际盛景' },
+      { key: 'Lua 工程脚本', value: '25 个 · 19,497 行', note: 'scripts/City/ 模块化架构，新增光影/图鉴/邀约/灾害/难度/激励广告' },
+      { key: '建造与规划工具', value: '32 种', note: '6 类区划 + 立体交通 + 聚变能源站/艺术馆/海湾航站/星海观光塔' },
+      { key: '海湾成长里程碑', value: '10 阶段', note: '初遇海湾 (0) → 十万晴雨湾 (100,000 人)' },
+      { key: '动态天气与光影', value: '6 天气 · HDR Bloom', note: '丁达尔光束、水面星芒波光、雨夜路面反射与专属天气配乐' },
+      { key: '中后期玩法系统', value: '55 图鉴 · 8 邀约 · 3 考验', note: '3 档开局难度 + 海湾合作邀约 + 恶劣天气护航考验 + 激励视频' },
+      { key: '商店发布素材', value: 'v1.0.6 素材包齐备', note: '4 张 1080p 实机图、多尺寸封面/图标、1080p 宣传片与发布文案' },
     ],
     tables: [
       {
         id: 'tbl-city-milestones',
-        title: '城市里程碑成长阶梯',
-        columns: ['等级', '阶段称号', '目标人口', '市政奖励拨款'],
+        title: '海湾里程碑成长阶梯（Lv.1 ~ Lv.10）',
+        columns: ['等级', '阶段称号', '目标人口', '海湾奖励拨款'],
         rows: [
-          ['Lv.1', '拓荒村落', '0', '¥0（初始启动资金 ¥60,000）'],
-          ['Lv.2', '兴旺小镇', '80', '¥8,000'],
-          ['Lv.3', '繁华市镇', '180', '¥16,000（解锁高密住宅/商圈/办公区）'],
-          ['Lv.4', '区域中心', '360', '¥28,000'],
-          ['Lv.5', '现代都会', '650', '¥45,000'],
-          ['Lv.6', '天际大都市', '1,000', '¥80,000'],
+          ['Lv.1', '初遇海湾', '0', '¥0（三档难度启动资金）'],
+          ['Lv.2', '海风营地', '120', '¥10,000'],
+          ['Lv.3', '阳光渔镇', '450', '¥22,000'],
+          ['Lv.4', '星辰港湾', '1,500', '¥40,000'],
+          ['Lv.5', '浪漫海湾', '5,000', '¥75,000'],
+          ['Lv.6', '璀璨海湾', '12,000', '¥120,000'],
+          ['Lv.7', '蓝海名镇', '25,000', '¥200,000'],
+          ['Lv.8', '国际度假湾', '45,000', '¥320,000'],
+          ['Lv.9', '梦幻海岛湾', '70,000', '¥480,000'],
+          ['Lv.10', '十万晴雨湾', '100,000', '¥800,000'],
         ],
       },
       {
         id: 'tbl-city-systems',
-        title: '核心模拟系统架构清单',
+        title: '核心模拟系统架构清单（25 脚本）',
         columns: ['系统模块', '对应脚本', '核心机制与亮点'],
         rows: [
-          ['无限区块与地图', 'World.lua / Noise.lua / TerrainRenderer.lua', '8×8 区块按视口流式生成，流动河水、原木清理与西侧高速引桥接入'],
-          ['RCI 与经济系统', 'CitySystems.lua / Config.lua', '6 类区划产销平衡、5%~18% 税率、4 部门预算、市政贷款与硬核前期经济曲线'],
-          ['市民与交通 AI', 'CitizenAI.lua', '9 种状态机（建造/通勤/休闲/归家）、昼夜作息、道路 1.75x 提速与车流渲染'],
-          ['动态天气与配乐', 'WeatherSystem.lua / WeatherAudio.lua', '晴/阴/雨/暴风雨/雾/雪马尔可夫转移，联动光伏产能、供水需求与环境音效'],
-          ['可视化与交互 HUD', 'Renderer.lua / RendererOverlays.lua / HUD.lua', '9 种数据热力图层、Soft-Top 三档俯角、撤销/新手引导、点击房屋双通道问题诊断'],
-          ['行政治理与存档', 'HUDModals.lua / SaveSystem.lua / WorldTools.lua', '3 大行政分区（湖滨新区/CBD/科创园）、4 项全市法令、6 步市长任务链与本地存档'],
+          ['无限区块与地形', 'World.lua / WorldAttributes.lua / Noise.lua / TerrainRenderer.lua', '8×8 区块流式生成、平滑连续海岸地貌、流动河水与环海高速引桥'],
+          ['RCI 与海湾经济', 'CitySystems.lua / Config.lua / HUDDifficulty.lua', '6 类区划产销平衡、三档开局难度、分项维护预算、借贷与 10 级里程碑'],
+          ['市民与立体交通', 'CitizenAI.lua', '9 种状态机、昼夜作息、环湾公路/景观大道/观光巴士/环湾轻轨/海湾航站'],
+          ['天气与 HDR 光影', 'WeatherSystem.lua / WeatherAudio.lua / VfxShaderLayer.lua', '6 天气状态机与配乐 + NanoVG HDR Bloom、黄昏丁达尔光束、水面波光与雨夜反射'],
+          ['中后期玩法与图鉴', 'CityPetitions.lua / Disasters.lua / Codex.lua / RewardAds.lua', '8 项二选一海湾合作邀约、3 种天气护航考验、55 项跨存档图鉴成就与激励视频发奖'],
+          ['交互 HUD 与存档', 'Renderer.lua / RendererOverlays.lua / HUD.lua / HUDModals.lua / SaveSystem.lua', '9 种数据热力图层、双指缩放与触屏预瞄防误触、双通道问题诊断与自动存读档'],
         ],
       },
     ],
     changelog: [
+      {
+        version: 'v1.0.6',
+        date: '2026-12-20',
+        commit: 'WIP',
+        note: '全面焕新为《晴雨海湾物语》海滨生态度假湾世界观，重构全量建筑/经营中心/主题片区/合作邀约与图鉴文案；里程碑扩充至 10 级（最高十万晴雨湾），图鉴成就扩充至 55 项，新增 3 档难度开局，并完成 TapTap 商店全套封面、4 张 1080p 实机截图与宣传视频素材包。',
+      },
+      {
+        version: 'v1.0.5',
+        date: '2026-12-19',
+        commit: '0d91bc1',
+        note: '新增 NanoVG HDR Bloom 泛光（VfxShaderLayer.lua）、水面星芒波光、黄昏丁达尔光束与雨夜路面车灯反射特效。',
+      },
+      {
+        version: 'v1.0.4',
+        date: '2026-12-19',
+        commit: '17e17c0',
+        note: '接入 TapTap 激励视频广告发奖（RewardAds.lua）并清理预留文案；新增聚变能源站/艺术馆/海湾航站等奇观、3 种恶劣天气护航考验与 8 项海湾合作邀约（9941c9a）。',
+      },
+      {
+        version: 'v1.0.3',
+        date: '2026-12-18',
+        commit: '87f4d4f',
+        note: '优化 iPhone 17 Pro 及手机网页端紧凑自适应布局，解决顶栏截断与 UI 堆叠遮挡。',
+      },
       {
         version: 'v1.0.2',
         date: '2026-12-18',
@@ -164,12 +193,13 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       },
     ],
     todos: [
-      { text: '补充横屏实机全景截图替换默认画廊建筑单图', done: false },
-      { text: '完善 TapTap 商店页简介与横竖版宣传图素材', done: false },
-      { text: '真机压测 1,000 人口大都市阶段帧率与市民 AI 开销', done: false },
+      { text: '补充横屏实机全景截图替换默认画廊建筑单图', done: true },
+      { text: '完善 TapTap 商店页简介与横竖版宣传图素材', done: true },
+      { text: '上传 v1.0.6 发布素材包与 1080p 宣传视频并提交 TapTap 商店审核', done: false },
+      { text: '真机压测万人以上海湾阶段帧率与市民 AI / HDR 泛光渲染开销', done: false },
     ],
     notes:
-      '【项目档案】\n- TapTap Maker Project ID: m_msyh（App ID: 1175897，MiniApp ID: tapmctas87hhixtcfj）。\n- 采用五层渲染架构（L0 碰撞 / L1 地表与区划 / L2 建筑底座 / L3 动态实体与车流 / L4 天气与昼夜光影）。\n- 经济模型紧贴《城市：天际线》紧缩开局：初始 ¥60,000，需通过 50%~150% 分项预算和适度税率平稳渡过前期收支平衡点。',
+      '【项目档案】\n- 正式更名为《晴雨海湾物语》（原《筑城物语：晴雨都会》），TapTap Maker Project ID: m_msyh（App ID: 1175897，MiniApp ID: tapmctas87hhixtcfj，最新预览 version_id: 891337）。\n- 发布素材包目录：/Users/a1234/TapTapMakerProjects/city-skylines-2d_发布素材包（含 16:9/3:4/1:1 封面与宣传图、4 张 1080p 实机截图、1080p 实机宣传视频与可直接复制的商店文案）。\n- 架构升级至 25 个 Lua 模块（19,497 行），新增 VfxShaderLayer HDR 光影层、Codex 55 项图鉴成就、CityPetitions 8 项合作邀约、Disasters 3 种天气护航考验与 RewardAds 激励视频。',
   },
   {
     id: 'core-train-tycoon',
@@ -521,6 +551,9 @@ export function loadWorkbenchGames(): WorkbenchGame[] {
       const defaultById = new Map(DEFAULT_WORKBENCH_GAMES.map((g) => [g.id, g]))
       const hydrated = (parsed as WorkbenchGame[]).map((game) => {
         const fallback = defaultById.get(game.id)
+        if (fallback && fallback.updatedAt > (game.updatedAt || '')) {
+          return structuredClone(fallback)
+        }
         const isPlaceholderCover = Boolean(game.coverImage?.startsWith('/games/covers/'))
         const hasRealShots =
           Array.isArray(game.screenshots) &&
