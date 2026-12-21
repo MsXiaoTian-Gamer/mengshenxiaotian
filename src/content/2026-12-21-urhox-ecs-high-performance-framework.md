@@ -1,4 +1,4 @@
-# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.1.1）
+# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.1.2）
 
 > 开源项目介绍：一套专门针对 **UrhoX 引擎（Lua 5.4）** 和 **TapTap 制造** 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data-Oriented）结构，核心只有 7 个纯 Lua 文件，既可以直接 `require` 进项目，也可以作为 Skill 装给 AI 编程工具使用。
 
