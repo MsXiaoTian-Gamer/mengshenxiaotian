@@ -30,7 +30,7 @@ export const POST_SUMMARY: Record<string, string> = {
 }
 
 export const POST_MINUTES: Record<string, number> = {
-  "2026-12-21-urhox-ecs-high-performance-framework": 7,
+  "2026-12-21-urhox-ecs-high-performance-framework": 8,
   "2026-10-19-million-fans-streamer-star-plan-update": 2,
   "2026-10-16-百万粉主播-TapMaker-首作上线": 2,
   "2026-09-22-wuhan-weipai-phone-interview": 16,

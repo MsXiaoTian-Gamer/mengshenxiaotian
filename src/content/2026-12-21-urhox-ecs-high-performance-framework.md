@@ -40,6 +40,16 @@
 
 前期实体少的时候两边差别不大；进到中后期怪潮和 Boss 弹幕阶段后，左边传统 OOP 写法会因为哈希查表、暴力碰撞和频繁 GC 出现明显掉帧和瞬时卡顿，右边 UrhoX ECS 则一直稳在 60 FPS 附近。视频逻辑对应仓库里的 `examples/survivors_2d_demo.lua`，想看自己机器上的真实耗时可以直接跑 `scripts/benchmark.lua`。
 
+### 在线试玩：3D 割草架构实时对比（HTML5 + Three.js）
+
+如果想亲手感受两种架构在同屏怪潮下的手感差异，可以直接在下面这个 3D 割草小游戏里试玩（支持 **WASD / 方向键 / 触屏拖拽**走位，默认开启自动巡航方便直接看效果；建议把「目标怪潮」滑块拉到 **1,200~1,800** 再点顶部切换 **`⚡ UrhoX ECS`** 与 **`🐢 传统 OOP`**）：
+
+<div style="margin:16px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(148,163,184,0.28);background:#0b101b;">
+  <iframe src="/demos/urhox-ecs-3d-playground.html" title="UrhoX ECS vs 传统 OOP 3D 性能对比试玩" loading="lazy" style="display:block;width:100%;height:540px;border:0;"></iframe>
+</div>
+
+> 说明：这是基于同一套算法与数据结构思路（**SoA 类型化数组 + 零分配整数空间哈希 + `InstancedMesh` 合批** vs **逐实体对象 + 独立 `Mesh` 节点 + O(N²) 暴力碰撞**）实现的浏览器 3D 交互演示，方便直观观察 FPS、单帧逻辑耗时、Draw Calls 与碰撞检测次数的实时变化；真正运行在 UrhoX C++ + Lua 5.4 上的数据请以仓库实测为准。[独立窗口全屏试玩 ↗](/demos/urhox-ecs-3d-playground.html)
+
 ## 三、快速开始
 
 ### 方式一：装成 AI Agent Skill

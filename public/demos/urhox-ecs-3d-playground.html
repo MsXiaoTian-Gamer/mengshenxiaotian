@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>UrhoX ECS vs 传统 OOP — 3D 割草性能实时体验（Three.js）</title>
+    <style>
+      :root {
+        --bg: #0b101b;
+        --panel: rgba(15, 23, 42, 0.84);
+        --border: rgba(148, 163, 184, 0.22);
+        --text: #e2e8f0;
+        --muted: #94a3b8;
+        --ecs: #10b981;
+        --ecs-glow: rgba(16, 185, 129, 0.3);
+        --oop: #f43f5e;
+        --oop-glow: rgba(244, 63, 94, 0.3);
+        --warn: #f59e0b;
+        --accent: #38bdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        user-select: none;
+        touch-action: none;
+      }
+
+      #stage {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Top HUD */
+      .hud-top {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .mode-switch {
+        pointer-events: auto;
+        display: inline-flex;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 4px;
+        backdrop-filter: blur(10px);
+        gap: 4px;
+      }
+
+      .mode-btn {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.16s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mode-btn:hover {
+        color: var(--text);
+      }
+
+      .mode-btn.active-ecs {
+        background: var(--ecs);
+        color: #052e16;
+        box-shadow: 0 0 14px var(--ecs-glow);
+      }
+
+      .mode-btn.active-oop {
+        background: var(--oop);
+        color: #fff;
+        box-shadow: 0 0 14px var(--oop-glow);
+      }
+
+      .metrics {
+        pointer-events: auto;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .metric-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 5px 10px;
+        backdrop-filter: blur(10px);
+        min-width: 78px;
+      }
+
+      .metric-label {
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.03em;
+        line-height: 1.2;
+      }
+
+      .metric-value {
+        font-size: 15px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.3;
+      }
+
+      .val-good { color: #34d399; }
+      .val-warn { color: #fbbf24; }
+      .val-bad { color: #fb7185; }
+      .val-info { color: #38bdf8; }
+
+      /* Bottom Controls */
+      .hud-bottom {
+        position: fixed;
+        bottom: 12px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        z-index: 10;
+        pointer-events: none;
+      }
+
+      .control-panel {
+        pointer-events: auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        backdrop-filter: blur(10px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+      }
+
+      .slider-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .slider-group input[type="range"] {
+        width: 118px;
+        accent-color: var(--accent);
+        cursor: pointer;
+      }
+
+      .pill-btn {
+        border: 1px solid var(--border);
+        background: rgba(30, 41, 59, 0.8);
+        color: var(--text);
+        font-size: 12px;
+        padding: 4px 9px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s;
+      }
+
+      .pill-btn:hover {
+        background: rgba(51, 65, 85, 0.95);
+        border-color: rgba(148, 163, 184, 0.45);
+      }
+
+      .pill-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(56, 189, 248, 0.14);
+      }
+
+      .arch-badge {
+        pointer-events: auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 7px 11px;
+        backdrop-filter: blur(10px);
+        font-size: 11px;
+        color: var(--muted);
+        max-width: 340px;
+        line-height: 1.45;
+      }
+
+      .arch-badge strong {
+        color: var(--text);
+      }
+
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        background: var(--bg);
+        z-index: 50;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .spinner {
+        width: 28px;
+        height: 28px;
+        border: 3px solid rgba(56, 189, 248, 0.2);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to { transform: rotate(360deg); }
+      }
+
+      .hint-toast {
+        position: fixed;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #e0f2fe;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        pointer-events: none;
+        z-index: 9;
+        opacity: 1;
+        transition: opacity 0.6s ease;
+        white-space: nowrap;
+      }
+
+      .hint-toast.hidden {
+        opacity: 0;
+      }
+
+      @media (max-width: 640px) {
+        .hud-top { top: 8px; left: 8px; right: 8px; gap: 6px; }
+        .hud-bottom { bottom: 8px; left: 8px; right: 8px; gap: 6px; }
+        .metric-card { min-width: 62px; padding: 4px 7px; }
+        .metric-value { font-size: 13px; }
+        .mode-btn { font-size: 12px; padding: 5px 9px; }
+        .arch-badge { display: none; }
+        .slider-group input[type="range"] { width: 84px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+
+    <div class="loading-overlay" id="loading">
+      <div class="spinner"></div>
+      <div id="loadingText">正在加载 Three.js 3D 场景…</div>
+    </div>
+
+    <div class="hint-toast" id="hintToast">WASD / 方向键 / 触屏拖拽走位 · 调高怪潮数量再切换模式感受差距</div>
+
+    <header class="hud-top">
+      <div class="mode-switch" role="tablist" aria-label="架构模式切换">
+        <button id="btnEcs" class="mode-btn active-ecs" type="button" role="tab" aria-selected="true">
+          ⚡ UrhoX ECS
+        </button>
+        <button id="btnOop" class="mode-btn" type="button" role="tab" aria-selected="false">
+          🐢 传统 OOP
+        </button>
+      </div>
+
+      <div class="metrics" aria-label="实时性能指标">
+        <div class="metric-card">
+          <div class="metric-label">FPS</div>
+          <div class="metric-value val-good" id="mFps">60</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">逻辑耗时</div>
+          <div class="metric-value val-good" id="mMs">0.4 ms</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Draw Calls</div>
+          <div class="metric-value val-info" id="mDraws">5</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">碰撞检测/帧</div>
+          <div class="metric-value val-info" id="mChecks">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">同屏实体</div>
+          <div class="metric-value" id="mCount">0</div>
+        </div>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="control-panel">
+        <div class="slider-group">
+          <span>目标怪潮</span>
+          <input id="enemySlider" type="range" min="150" max="2200" step="50" value="900" aria-label="目标怪物数量" />
+          <strong id="enemyTargetVal">900</strong>
+        </div>
+        <button class="pill-btn" type="button" data-preset="400">400</button>
+        <button class="pill-btn" type="button" data-preset="1000">1000</button>
+        <button class="pill-btn" type="button" data-preset="1800">1800</button>
+        <button id="btnAuto" class="pill-btn active" type="button">自动巡航: 开</button>
+        <button id="btnReset" class="pill-btn" type="button">重置</button>
+      </div>
+
+      <div class="arch-badge" id="archDesc">
+        <strong>当前：ECS 模式</strong> — SoA 连续类型化数组 + 零分配整数空间哈希 O(N) + InstancedMesh 合批渲染。
+      </div>
+    </footer>
+
+    <script type="module">
+      async function loadThree() {
+        const urls = [
+          'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js',
+          'https://unpkg.com/three@0.170.0/build/three.module.min.js',
+        ];
+        let lastErr = null;
+        for (const url of urls) {
+          try {
+            return await import(url);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('Three.js 加载失败');
+      }
+
+      const loadingEl = document.getElementById('loading');
+      const loadingText = document.getElementById('loadingText');
+
+      loadThree()
+        .then((THREE) => {
+          loadingEl.style.display = 'none';
+          boot(THREE);
+        })
+        .catch(() => {
+          loadingText.textContent = 'Three.js CDN 加载失败，请检查网络后刷新重试。';
+        });
+
+      function boot(THREE) {
+        const container = document.getElementById('stage');
+
+        // ============ Three.js Scene & Camera ============
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x0b101b);
+        scene.fog = new THREE.FogExp2(0x0b101b, 0.0115);
+
+        const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 220);
+        camera.position.set(0, 36, 30);
+        camera.lookAt(0, 0, 0);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        container.appendChild(renderer.domElement);
+
+        // Lighting
+        const hemi = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.95);
+        scene.add(hemi);
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+        dirLight.position.set(18, 38, 22);
+        scene.add(dirLight);
+
+        // Arena Floor & Grid
+        const ARENA_HALF = 44;
+        const floorGeo = new THREE.PlaneGeometry(ARENA_HALF * 2.2, ARENA_HALF * 2.2);
+        const floorMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.92,
+          metalness: 0.08,
+        });
+        const floor = new THREE.Mesh(floorGeo, floorMat);
+        floor.rotation.x = -Math.PI / 2;
+        scene.add(floor);
+
+        const gridHelper = new THREE.GridHelper(ARENA_HALF * 2, 44, 0x1e293b, 0x162033);
+        gridHelper.position.y = 0.02;
+        scene.add(gridHelper);
+
+        // Arena border ring
+        const borderPts = [
+          new THREE.Vector3(-ARENA_HALF, 0.08, -ARENA_HALF),
+          new THREE.Vector3(ARENA_HALF, 0.08, -ARENA_HALF),
+          new THREE.Vector3(ARENA_HALF, 0.08, ARENA_HALF),
+          new THREE.Vector3(-ARENA_HALF, 0.08, ARENA_HALF),
+          new THREE.Vector3(-ARENA_HALF, 0.08, -ARENA_HALF),
+        ];
+        const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+        const borderLine = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 }));
+        scene.add(borderLine);
+
+        // ============ Player Hero & Orbital Blades ============
+        const playerGroup = new THREE.Group();
+        const heroCore = new THREE.Mesh(
+          new THREE.OctahedronGeometry(1.05, 1),
+          new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.65, roughness: 0.25, metalness: 0.4 })
+        );
+        heroCore.position.y = 1.1;
+        playerGroup.add(heroCore);
+
+        const heroRing = new THREE.Mesh(
+          new THREE.TorusGeometry(1.55, 0.09, 8, 32),
+          new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+        );
+        heroRing.rotation.x = Math.PI / 2;
+        heroRing.position.y = 0.25;
+        playerGroup.add(heroRing);
+
+        const BLADE_COUNT = 3;
+        const BLADE_RADIUS = 4.6;
+        const blades = [];
+        const bladeGeo = new THREE.BoxGeometry(0.9, 0.25, 0.35);
+        const bladeMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee });
+        for (let i = 0; i < BLADE_COUNT; i++) {
+          const b = new THREE.Mesh(bladeGeo, bladeMat);
+          b.position.y = 0.85;
+          playerGroup.add(b);
+          blades.push(b);
+        }
+        scene.add(playerGroup);
+
+        // Shared Geometries
+        const enemyGeo = new THREE.BoxGeometry(1.05, 1.05, 1.05);
+        const bulletGeo = new THREE.SphereGeometry(0.26, 6, 6);
+        const gemGeo = new THREE.OctahedronGeometry(0.32, 0);
+
+        // ============ Shared Game State ============
+        let mode = 'ecs'; // 'ecs' | 'oop'
+        let targetEnemies = 900;
+        let autoPilot = true;
+        let playerX = 0;
+        let playerZ = 0;
+        let bladeAngle = 0;
+        let fireTimer = 0;
+        let simTime = 0;
+        let kills = 0;
+        let checksThisFrame = 0;
+
+        // Input state
+        const keys = { w: false, a: false, s: false, d: false, up: false, down: false, left: false, right: false };
+        let pointerActive = false;
+        let pointerOriginX = 0;
+        let pointerOriginY = 0;
+        let pointerDirX = 0;
+        let pointerDirZ = 0;
+
+        const hintToast = document.getElementById('hintToast');
+        setTimeout(() => hintToast.classList.add('hidden'), 6500);
+
+        window.addEventListener('keydown', (e) => {
+          const k = e.key.toLowerCase();
+          if (k === 'w' || k === 'a' || k === 's' || k === 'd' || k.startsWith('arrow')) {
+            if (autoPilot) setAutoPilot(false);
+          }
+          if (k === 'w') keys.w = true;
+          if (k === 'a') keys.a = true;
+          if (k === 's') keys.s = true;
+          if (k === 'd') keys.d = true;
+          if (k === 'arrowup') keys.up = true;
+          if (k === 'arrowdown') keys.down = true;
+          if (k === 'arrowleft') keys.left = true;
+          if (k === 'arrowright') keys.right = true;
+        });
+
+        window.addEventListener('keyup', (e) => {
+          const k = e.key.toLowerCase();
+          if (k === 'w') keys.w = false;
+          if (k === 'a') keys.a = false;
+          if (k === 's') keys.s = false;
+          if (k === 'd') keys.d = false;
+          if (k === 'arrowup') keys.up = false;
+          if (k === 'arrowdown') keys.down = false;
+          if (k === 'arrowleft') keys.left = false;
+          if (k === 'arrowright') keys.right = false;
+        });
+
+        renderer.domElement.addEventListener('pointerdown', (e) => {
+          pointerActive = true;
+          pointerOriginX = e.clientX;
+          pointerOriginY = e.clientY;
+          pointerDirX = 0;
+          pointerDirZ = 0;
+          if (autoPilot) setAutoPilot(false);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!pointerActive) return;
+          const dx = e.clientX - pointerOriginX;
+          const dy = e.clientY - pointerOriginY;
+          const len = Math.hypot(dx, dy);
+          if (len > 8) {
+            pointerDirX = dx / len;
+            pointerDirZ = dy / len;
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          pointerActive = false;
+          pointerDirX = 0;
+          pointerDirZ = 0;
+        });
+
+        // ============================================================
+        // ENGINE A: UrhoX ECS (SoA TypedArrays + Zero-GC SpatialHash + InstancedMesh)
+        // ============================================================
+        const MAX_ENEMIES = 2600;
+        const MAX_BULLETS = 900;
+        const MAX_GEMS = 600;
+
+        // SoA Flat TypedArrays (zero per-entity object allocation)
+        const eX = new Float32Array(MAX_ENEMIES);
+        const eZ = new Float32Array(MAX_ENEMIES);
+        const eVx = new Float32Array(MAX_ENEMIES);
+        const eVz = new Float32Array(MAX_ENEMIES);
+        const eHp = new Float32Array(MAX_ENEMIES);
+        const eSpeed = new Float32Array(MAX_ENEMIES);
+        const eType = new Uint8Array(MAX_ENEMIES);
+        const eHit = new Float32Array(MAX_ENEMIES);
+        let eCount = 0;
+
+        const bX = new Float32Array(MAX_BULLETS);
+        const bZ = new Float32Array(MAX_BULLETS);
+        const bVx = new Float32Array(MAX_BULLETS);
+        const bVz = new Float32Array(MAX_BULLETS);
+        const bTtl = new Float32Array(MAX_BULLETS);
+        let bCount = 0;
+
+        const gX = new Float32Array(MAX_GEMS);
+        const gZ = new Float32Array(MAX_GEMS);
+        let gCount = 0;
+
+        // Zero-GC 2D Flat Grid SpatialHash (linked-list in Int32Array, zero allocations!)
+        const CELL_SIZE = 2.6;
+        const GRID_W = 48;
+        const GRID_HALF = GRID_W >> 1;
+        const GRID_CELLS = GRID_W * GRID_W;
+        const cellHead = new Int32Array(GRID_CELLS);
+        const eNext = new Int32Array(MAX_ENEMIES);
+
+        function spatialClear() {
+          cellHead.fill(-1);
+        }
+
+        function spatialCell(x, z) {
+          let cx = Math.floor(x / CELL_SIZE) + GRID_HALF;
+          let cz = Math.floor(z / CELL_SIZE) + GRID_HALF;
+          if (cx < 0) cx = 0;
+          else if (cx >= GRID_W) cx = GRID_W - 1;
+          if (cz < 0) cz = 0;
+          else if (cz >= GRID_W) cz = GRID_W - 1;
+          return cz * GRID_W + cx;
+        }
+
+        function spatialInsertAll() {
+          spatialClear();
+          for (let i = 0; i < eCount; i++) {
+            const c = spatialCell(eX[i], eZ[i]);
+            eNext[i] = cellHead[c];
+            cellHead[c] = i;
+          }
+        }
+
+        // InstancedMeshes for ECS Bridge3D (3 draw calls total!)
+        const ecsGroup = new THREE.Group();
+        const enemyInst = new THREE.InstancedMesh(
+          enemyGeo,
+          new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.2 }),
+          MAX_ENEMIES
+        );
+        enemyInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        enemyInst.frustumCulled = false;
+
+        const bulletInst = new THREE.InstancedMesh(
+          bulletGeo,
+          new THREE.MeshBasicMaterial({ color: 0xfde047 }),
+          MAX_BULLETS
+        );
+        bulletInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        bulletInst.frustumCulled = false;
+
+        const gemInst = new THREE.InstancedMesh(
+          gemGeo,
+          new THREE.MeshBasicMaterial({ color: 0x34d399 }),
+          MAX_GEMS
+        );
+        gemInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        gemInst.frustumCulled = false;
+
+        ecsGroup.add(enemyInst, bulletInst, gemInst);
+        scene.add(ecsGroup);
+
+        // Reusable scratch objects (zero per-frame allocation)
+        const dummy = new THREE.Object3D();
+        const tmpColor = new THREE.Color();
+        const COLOR_SWARM = new THREE.Color(0xf43f5e);
+        const COLOR_BRUTE = new THREE.Color(0xf59e0b);
+        const COLOR_ELITE = new THREE.Color(0xa855f7);
+        const COLOR_FLASH = new THREE.Color(0xffffff);
+
+        function ecsSpawnEnemy() {
+          if (eCount >= MAX_ENEMIES) return;
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 20 + Math.random() * 18;
+          const idx = eCount++;
+          let x = playerX + Math.cos(angle) * dist;
+          let z = playerZ + Math.sin(angle) * dist;
+          x = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, x));
+          z = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, z));
+          const r = Math.random();
+          const t = r < 0.72 ? 0 : r < 0.92 ? 1 : 2;
+          eX[idx] = x;
+          eZ[idx] = z;
+          eVx[idx] = 0;
+          eVz[idx] = 0;
+          eType[idx] = t;
+          eHp[idx] = t === 0 ? 2 : t === 1 ? 5 : 9;
+          eSpeed[idx] = t === 0 ? 5.8 : t === 1 ? 3.8 : 4.8;
+          eHit[idx] = 0;
+        }
+
+        function ecsRemoveEnemySwap(i) {
+          const last = --eCount;
+          if (i !== last) {
+            eX[i] = eX[last];
+            eZ[i] = eZ[last];
+            eVx[i] = eVx[last];
+            eVz[i] = eVz[last];
+            eHp[i] = eHp[last];
+            eSpeed[i] = eSpeed[last];
+            eType[i] = eType[last];
+            eHit[i] = eHit[last];
+          }
+        }
+
+        function ecsSpawnBullet(x, z, vx, vz) {
+          if (bCount >= MAX_BULLETS) return;
+          const idx = bCount++;
+          bX[idx] = x;
+          bZ[idx] = z;
+          bVx[idx] = vx;
+          bVz[idx] = vz;
+          bTtl[idx] = 1.6;
+        }
+
+        function ecsRemoveBulletSwap(i) {
+          const last = --bCount;
+          if (i !== last) {
+            bX[i] = bX[last];
+            bZ[i] = bZ[last];
+            bVx[i] = bVx[last];
+            bVz[i] = bVz[last];
+            bTtl[i] = bTtl[last];
+          }
+        }
+
+        function ecsSpawnGem(x, z) {
+          if (gCount >= MAX_GEMS) return;
+          const idx = gCount++;
+          gX[idx] = x;
+          gZ[idx] = z;
+        }
+
+        function ecsStep(dt) {
+          checksThisFrame = 0;
+
+          // Maintain target swarm density
+          const deficit = Math.min(28, targetEnemies - eCount);
+          for (let s = 0; s < deficit; s++) ecsSpawnEnemy();
+          while (eCount > targetEnemies) ecsRemoveEnemySwap(eCount - 1);
+
+          // 1. Rebuild SpatialHash (zero allocation)
+          spatialInsertAll();
+
+          // 2. Auto-fire spread shots toward nearest enemy
+          fireTimer -= dt;
+          if (fireTimer <= 0 && eCount > 0) {
+            fireTimer = 0.085;
+            let bestIdx = -1;
+            let bestDistSq = 99999;
+            for (let i = 0; i < eCount; i++) {
+              const dx = eX[i] - playerX;
+              const dz = eZ[i] - playerZ;
+              const d2 = dx * dx + dz * dz;
+              if (d2 < bestDistSq) {
+                bestDistSq = d2;
+                bestIdx = i;
+              }
+            }
+            if (bestIdx >= 0) {
+              const baseAngle = Math.atan2(eZ[bestIdx] - playerZ, eX[bestIdx] - playerX);
+              for (let k = -2; k <= 2; k++) {
+                const a = baseAngle + k * 0.13;
+                ecsSpawnBullet(playerX, playerZ, Math.cos(a) * 32, Math.sin(a) * 32);
+              }
+            }
+          }
+
+          // 3. Move enemies + O(N) neighborhood separation via SpatialHash
+          for (let i = 0; i < eCount; i++) {
+            const x = eX[i];
+            const z = eZ[i];
+            let dx = playerX - x;
+            let dz = playerZ - z;
+            const inv = 1 / (Math.hypot(dx, dz) + 0.0001);
+            let vx = dx * inv * eSpeed[i];
+            let vz = dz * inv * eSpeed[i];
+
+            // Query 3x3 neighborhood cells for soft separation
+            let cx = Math.floor(x / CELL_SIZE) + GRID_HALF;
+            let cz = Math.floor(z / CELL_SIZE) + GRID_HALF;
+            let sepX = 0;
+            let sepZ = 0;
+            let sepN = 0;
+            for (let oz = -1; oz <= 1; oz++) {
+              const nz = cz + oz;
+              if (nz < 0 || nz >= GRID_W) continue;
+              const row = nz * GRID_W;
+              for (let ox = -1; ox <= 1; ox++) {
+                const nx = cx + ox;
+                if (nx < 0 || nx >= GRID_W) continue;
+                let j = cellHead[row + nx];
+                let guard = 0;
+                while (j !== -1 && guard < 6) {
+                  if (j !== i) {
+                    checksThisFrame++;
+                    const sx = x - eX[j];
+                    const sz = z - eZ[j];
+                    const d2 = sx * sx + sz * sz;
+                    if (d2 > 0.0001 && d2 < 1.69) {
+                      const push = (1.3 - Math.sqrt(d2)) * 4.5;
+                      sepX += sx * push;
+                      sepZ += sz * push;
+                      sepN++;
+                    }
+                    guard++;
+                  }
+                  j = eNext[j];
+                }
+              }
+            }
+            if (sepN > 0) {
+              vx += sepX;
+              vz += sepZ;
+            }
+            let nx = x + vx * dt;
+            let nz = z + vz * dt;
+            if (nx < -ARENA_HALF) nx = -ARENA_HALF;
+            else if (nx > ARENA_HALF) nx = ARENA_HALF;
+            if (nz < -ARENA_HALF) nz = -ARENA_HALF;
+            else if (nz > ARENA_HALF) nz = ARENA_HALF;
+            eX[i] = nx;
+            eZ[i] = nz;
+            if (eHit[i] > 0) eHit[i] -= dt;
+          }
+
+          // 4. Move bullets + O(N) SpatialHash hit detection
+          for (let i = bCount - 1; i >= 0; i--) {
+            bTtl[i] -= dt;
+            if (bTtl[i] <= 0) {
+              ecsRemoveBulletSwap(i);
+              continue;
+            }
+            const bx = (bX[i] += bVx[i] * dt);
+            const bz = (bZ[i] += bVz[i] * dt);
+            if (Math.abs(bx) > ARENA_HALF || Math.abs(bz) > ARENA_HALF) {
+              ecsRemoveBulletSwap(i);
+              continue;
+            }
+
+            let cx = Math.floor(bx / CELL_SIZE) + GRID_HALF;
+            let cz = Math.floor(bz / CELL_SIZE) + GRID_HALF;
+            let hit = false;
+            for (let oz = -1; oz <= 1 && !hit; oz++) {
+              const nz = cz + oz;
+              if (nz < 0 || nz >= GRID_W) continue;
+              const row = nz * GRID_W;
+              for (let ox = -1; ox <= 1 && !hit; ox++) {
+                const nx = cx + ox;
+                if (nx < 0 || nx >= GRID_W) continue;
+                let j = cellHead[row + nx];
+                while (j !== -1) {
+                  checksThisFrame++;
+                  if (j < eCount && eHp[j] > 0) {
+                    const dx = bx - eX[j];
+                    const dz = bz - eZ[j];
+                    if (dx * dx + dz * dz < 1.0) {
+                      eHp[j] -= 2.2;
+                      eHit[j] = 0.08;
+                      hit = true;
+                      break;
+                    }
+                  }
+                  j = eNext[j];
+                }
+              }
+            }
+            if (hit) ecsRemoveBulletSwap(i);
+          }
+
+          // 5. Orbital blades hit check via SpatialHash
+          for (let b = 0; b < BLADE_COUNT; b++) {
+            const a = bladeAngle + (b * Math.PI * 2) / BLADE_COUNT;
+            const bx = playerX + Math.cos(a) * BLADE_RADIUS;
+            const bz = playerZ + Math.sin(a) * BLADE_RADIUS;
+            const cx = Math.floor(bx / CELL_SIZE) + GRID_HALF;
+            const cz = Math.floor(bz / CELL_SIZE) + GRID_HALF;
+            for (let oz = -1; oz <= 1; oz++) {
+              const nz = cz + oz;
+              if (nz < 0 || nz >= GRID_W) continue;
+              const row = nz * GRID_W;
+              for (let ox = -1; ox <= 1; ox++) {
+                const nx = cx + ox;
+                if (nx < 0 || nx >= GRID_W) continue;
+                let j = cellHead[row + nx];
+                while (j !== -1) {
+                  checksThisFrame++;
+                  if (j < eCount && eHp[j] > 0) {
+                    const dx = bx - eX[j];
+                    const dz = bz - eZ[j];
+                    if (dx * dx + dz * dz < 1.8) {
+                      eHp[j] -= 18 * dt;
+                      eHit[j] = 0.06;
+                    }
+                  }
+                  j = eNext[j];
+                }
+              }
+            }
+          }
+
+          // 6. Deferred Cleanup (compact dead enemies)
+          for (let i = eCount - 1; i >= 0; i--) {
+            if (eHp[i] <= 0) {
+              kills++;
+              if (Math.random() < 0.35) ecsSpawnGem(eX[i], eZ[i]);
+              ecsRemoveEnemySwap(i);
+            }
+          }
+
+          // 7. XP Gem magnet
+          for (let i = gCount - 1; i >= 0; i--) {
+            const dx = playerX - gX[i];
+            const dz = playerZ - gZ[i];
+            const d2 = dx * dx + dz * dz;
+            if (d2 < 1.2) {
+              const last = --gCount;
+              if (i !== last) {
+                gX[i] = gX[last];
+                gZ[i] = gZ[last];
+              }
+            } else if (d2 < 64) {
+              const inv = 14 / Math.sqrt(d2);
+              gX[i] += dx * inv * dt;
+              gZ[i] += dz * inv * dt;
+            }
+          }
+
+          // 8. Bridge3D Render Sync (InstancedMesh, zero allocations)
+          for (let i = 0; i < eCount; i++) {
+            const t = eType[i];
+            const scale = t === 0 ? 0.78 : t === 1 ? 1.15 : 1.4;
+            dummy.position.set(eX[i], scale * 0.55, eZ[i]);
+            dummy.rotation.set(0, simTime * 1.4 + i * 0.1, 0);
+            dummy.scale.setScalar(scale);
+            dummy.updateMatrix();
+            enemyInst.setMatrixAt(i, dummy.matrix);
+            if (eHit[i] > 0) {
+              enemyInst.setColorAt(i, COLOR_FLASH);
+            } else {
+              enemyInst.setColorAt(i, t === 0 ? COLOR_SWARM : t === 1 ? COLOR_BRUTE : COLOR_ELITE);
+            }
+          }
+          enemyInst.count = eCount;
+          enemyInst.instanceMatrix.needsUpdate = true;
+          if (enemyInst.instanceColor) enemyInst.instanceColor.needsUpdate = true;
+
+          for (let i = 0; i < bCount; i++) {
+            dummy.position.set(bX[i], 0.85, bZ[i]);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.setScalar(1);
+            dummy.updateMatrix();
+            bulletInst.setMatrixAt(i, dummy.matrix);
+          }
+          bulletInst.count = bCount;
+          bulletInst.instanceMatrix.needsUpdate = true;
+
+          for (let i = 0; i < gCount; i++) {
+            dummy.position.set(gX[i], 0.5, gZ[i]);
+            dummy.rotation.set(0, simTime * 3.0 + i, 0);
+            dummy.scale.setScalar(1);
+            dummy.updateMatrix();
+            gemInst.setMatrixAt(i, dummy.matrix);
+          }
+          gemInst.count = gCount;
+          gemInst.instanceMatrix.needsUpdate = true;
+        }
+
+        // ============================================================
+        // ENGINE B: Traditional OOP (Per-Entity Objects + Individual Meshes + O(N^2))
+        // ============================================================
+        const oopGroup = new THREE.Group();
+        oopGroup.visible = false;
+        scene.add(oopGroup);
+
+        const oopMatSwarm = new THREE.MeshStandardMaterial({ color: 0xf43f5e, roughness: 0.45, metalness: 0.2 });
+        const oopMatBrute = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.45, metalness: 0.2 });
+        const oopMatElite = new THREE.MeshStandardMaterial({ color: 0xa855f7, roughness: 0.45, metalness: 0.2 });
+        const oopMatBullet = new THREE.MeshBasicMaterial({ color: 0xfde047 });
+        const oopMatGem = new THREE.MeshBasicMaterial({ color: 0x34d399 });
+
+        let oopEnemies = [];
+        let oopBullets = [];
+        let oopGems = [];
+
+        function oopClearAll() {
+          for (const e of oopEnemies) oopGroup.remove(e.mesh);
+          for (const b of oopBullets) oopGroup.remove(b.mesh);
+          for (const g of oopGems) oopGroup.remove(g.mesh);
+          oopEnemies = [];
+          oopBullets = [];
+          oopGems = [];
+        }
+
+        function oopSpawnEnemy() {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 20 + Math.random() * 18;
+          const x = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, playerX + Math.cos(angle) * dist));
+          const z = Math.max(-ARENA_HALF + 1, Math.min(ARENA_HALF - 1, playerZ + Math.sin(angle) * dist));
+          const r = Math.random();
+          const t = r < 0.72 ? 0 : r < 0.92 ? 1 : 2;
+          const scale = t === 0 ? 0.78 : t === 1 ? 1.15 : 1.4;
+          const mesh = new THREE.Mesh(enemyGeo, t === 0 ? oopMatSwarm : t === 1 ? oopMatBrute : oopMatElite);
+          mesh.scale.setScalar(scale);
+          mesh.position.set(x, scale * 0.55, z);
+          oopGroup.add(mesh);
+          oopEnemies.push({
+            pos: new THREE.Vector3(x, scale * 0.55, z),
+            vel: new THREE.Vector3(0, 0, 0),
+            hp: t === 0 ? 2 : t === 1 ? 5 : 9,
+            speed: t === 0 ? 5.8 : t === 1 ? 3.8 : 4.8,
+            mesh,
+          });
+        }
+
+        function oopSpawnBullet(x, z, vx, vz) {
+          if (oopBullets.length >= MAX_BULLETS) return;
+          const mesh = new THREE.Mesh(bulletGeo, oopMatBullet);
+          mesh.position.set(x, 0.85, z);
+          oopGroup.add(mesh);
+          oopBullets.push({
+            pos: new THREE.Vector3(x, 0.85, z),
+            vel: new THREE.Vector3(vx, 0, vz),
+            ttl: 1.6,
+            mesh,
+          });
+        }
+
+        function oopStep(dt) {
+          checksThisFrame = 0;
+
+          const deficit = Math.min(28, targetEnemies - oopEnemies.length);
+          for (let s = 0; s < deficit; s++) oopSpawnEnemy();
+          while (oopEnemies.length > targetEnemies) {
+            const removed = oopEnemies.pop();
+            oopGroup.remove(removed.mesh);
+          }
+
+          // Auto-fire
+          fireTimer -= dt;
+          if (fireTimer <= 0 && oopEnemies.length > 0) {
+            fireTimer = 0.085;
+            let best = null;
+            let bestDist = Infinity;
+            const pVec = new THREE.Vector3(playerX, 0.5, playerZ);
+            for (const e of oopEnemies) {
+              const d = e.pos.distanceTo(pVec);
+              if (d < bestDist) {
+                bestDist = d;
+                best = e;
+              }
+            }
+            if (best) {
+              const baseAngle = Math.atan2(best.pos.z - playerZ, best.pos.x - playerX);
+              for (let k = -2; k <= 2; k++) {
+                const a = baseAngle + k * 0.13;
+                oopSpawnBullet(playerX, playerZ, Math.cos(a) * 32, Math.sin(a) * 32);
+              }
+            }
+          }
+
+          // Move enemies + naive O(N^2) separation + per-frame Vector3 allocations
+          const n = oopEnemies.length;
+          const sepSampleLimit = Math.min(n, 450); // still O(N * 450) naive scan
+          for (let i = 0; i < n; i++) {
+            const e = oopEnemies[i];
+            const dir = new THREE.Vector3(playerX - e.pos.x, 0, playerZ - e.pos.z).normalize();
+            e.vel.copy(dir).multiplyScalar(e.speed);
+
+            for (let j = 0; j < sepSampleLimit; j++) {
+              if (i === j) continue;
+              checksThisFrame++;
+              const other = oopEnemies[j];
+              const dx = e.pos.x - other.pos.x;
+              const dz = e.pos.z - other.pos.z;
+              const d2 = dx * dx + dz * dz;
+              if (d2 > 0.0001 && d2 < 1.69) {
+                const push = (1.3 - Math.sqrt(d2)) * 4.5;
+                e.vel.x += dx * push;
+                e.vel.z += dz * push;
+              }
+            }
+
+            e.pos.x = Math.max(-ARENA_HALF, Math.min(ARENA_HALF, e.pos.x + e.vel.x * dt));
+            e.pos.z = Math.max(-ARENA_HALF, Math.min(ARENA_HALF, e.pos.z + e.vel.z * dt));
+            e.mesh.position.set(e.pos.x, e.pos.y, e.pos.z);
+            e.mesh.rotation.y = simTime * 1.4 + i * 0.1;
+          }
+
+          // Move bullets + O(B * N) brute-force collision
+          for (let i = oopBullets.length - 1; i >= 0; i--) {
+            const b = oopBullets[i];
+            b.ttl -= dt;
+            b.pos.x += b.vel.x * dt;
+            b.pos.z += b.vel.z * dt;
+            b.mesh.position.set(b.pos.x, b.pos.y, b.pos.z);
+
+            let dead = b.ttl <= 0 || Math.abs(b.pos.x) > ARENA_HALF || Math.abs(b.pos.z) > ARENA_HALF;
+            if (!dead) {
+              for (let j = 0; j < oopEnemies.length; j++) {
+                checksThisFrame++;
+                const e = oopEnemies[j];
+                const dx = b.pos.x - e.pos.x;
+                const dz = b.pos.z - e.pos.z;
+                if (dx * dx + dz * dz < 1.0) {
+                  e.hp -= 2.2;
+                  dead = true;
+                  break;
+                }
+              }
+            }
+            if (dead) {
+              oopGroup.remove(b.mesh);
+              oopBullets.splice(i, 1);
+            }
+          }
+
+          // Cleanup dead enemies (creating/removing Mesh nodes dynamically!)
+          for (let i = oopEnemies.length - 1; i >= 0; i--) {
+            if (oopEnemies[i].hp <= 0) {
+              kills++;
+              const deadE = oopEnemies[i];
+              if (Math.random() < 0.35 && oopGems.length < MAX_GEMS) {
+                const gm = new THREE.Mesh(gemGeo, oopMatGem);
+                gm.position.set(deadE.pos.x, 0.5, deadE.pos.z);
+                oopGroup.add(gm);
+                oopGems.push({ pos: new THREE.Vector3(deadE.pos.x, 0.5, deadE.pos.z), mesh: gm });
+              }
+              oopGroup.remove(deadE.mesh);
+              oopEnemies.splice(i, 1);
+            }
+          }
+
+          // Gems
+          for (let i = oopGems.length - 1; i >= 0; i--) {
+            const g = oopGems[i];
+            const dx = playerX - g.pos.x;
+            const dz = playerZ - g.pos.z;
+            const d2 = dx * dx + dz * dz;
+            if (d2 < 1.2) {
+              oopGroup.remove(g.mesh);
+              oopGems.splice(i, 1);
+            } else if (d2 < 64) {
+              const inv = 14 / Math.sqrt(d2);
+              g.pos.x += dx * inv * dt;
+              g.pos.z += dz * inv * dt;
+              g.mesh.position.set(g.pos.x, 0.5, g.pos.z);
+              g.mesh.rotation.y = simTime * 3.0;
+            }
+          }
+        }
+
+        // ============ Mode Switching & UI Wiring ============
+        const btnEcs = document.getElementById('btnEcs');
+        const btnOop = document.getElementById('btnOop');
+        const btnAuto = document.getElementById('btnAuto');
+        const btnReset = document.getElementById('btnReset');
+        const enemySlider = document.getElementById('enemySlider');
+        const enemyTargetVal = document.getElementById('enemyTargetVal');
+        const archDesc = document.getElementById('archDesc');
+
+        const mFps = document.getElementById('mFps');
+        const mMs = document.getElementById('mMs');
+        const mDraws = document.getElementById('mDraws');
+        const mChecks = document.getElementById('mChecks');
+        const mCount = document.getElementById('mCount');
+
+        function setMode(nextMode) {
+          if (mode === nextMode) return;
+          mode = nextMode;
+          if (mode === 'ecs') {
+            oopClearAll();
+            oopGroup.visible = false;
+            ecsGroup.visible = true;
+            eCount = 0;
+            bCount = 0;
+            gCount = 0;
+            for (let i = 0; i < targetEnemies; i++) ecsSpawnEnemy();
+            btnEcs.classList.add('active-ecs');
+            btnEcs.setAttribute('aria-selected', 'true');
+            btnOop.classList.remove('active-oop');
+            btnOop.setAttribute('aria-selected', 'false');
+            archDesc.innerHTML = '<strong>当前：UrhoX ECS 模式</strong> — SoA 连续类型化数组 + 零分配整数空间哈希 O(N) + InstancedMesh 合批渲染。';
+          } else {
+            ecsGroup.visible = false;
+            oopGroup.visible = true;
+            oopClearAll();
+            for (let i = 0; i < targetEnemies; i++) oopSpawnEnemy();
+            btnOop.classList.add('active-oop');
+            btnOop.setAttribute('aria-selected', 'true');
+            btnEcs.classList.remove('active-ecs');
+            btnEcs.setAttribute('aria-selected', 'false');
+            archDesc.innerHTML = '<strong>当前：传统 OOP 模式</strong> — 逐实体对象与独立 Mesh（高 Draw Calls）+ O(N²) 暴力碰撞 + 循环内临时 Vector3 分配。';
+          }
+        }
+
+        function setAutoPilot(on) {
+          autoPilot = on;
+          btnAuto.classList.toggle('active', on);
+          btnAuto.textContent = on ? '自动巡航: 开' : '手动操控 (WASD)';
+        }
+
+        btnEcs.addEventListener('click', () => setMode('ecs'));
+        btnOop.addEventListener('click', () => setMode('oop'));
+        btnAuto.addEventListener('click', () => setAutoPilot(!autoPilot));
+        btnReset.addEventListener('click', () => {
+          playerX = 0;
+          playerZ = 0;
+          kills = 0;
+          if (mode === 'ecs') {
+            eCount = 0;
+            bCount = 0;
+            gCount = 0;
+            for (let i = 0; i < targetEnemies; i++) ecsSpawnEnemy();
+          } else {
+            oopClearAll();
+            for (let i = 0; i < targetEnemies; i++) oopSpawnEnemy();
+          }
+        });
+
+        enemySlider.addEventListener('input', () => {
+          targetEnemies = Number(enemySlider.value);
+          enemyTargetVal.textContent = String(targetEnemies);
+        });
+
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            targetEnemies = Number(btn.getAttribute('data-preset'));
+            enemySlider.value = String(targetEnemies);
+            enemyTargetVal.textContent = String(targetEnemies);
+          });
+        });
+
+        // Initial spawn
+        for (let i = 0; i < targetEnemies; i++) ecsSpawnEnemy();
+
+        // ============ Main Loop ============
+        let lastTime = performance.now();
+        let fpsFrames = 0;
+        let fpsAccum = 0;
+        let displayFps = 60;
+        let smoothLogicMs = 0.5;
+
+        function updatePlayer(dt) {
+          let mx = 0;
+          let mz = 0;
+          if (autoPilot) {
+            // Smooth figure-8 / kiting orbit
+            const tx = Math.sin(simTime * 0.55) * 18;
+            const tz = Math.sin(simTime * 1.1) * 12;
+            mx = tx - playerX;
+            mz = tz - playerZ;
+          } else {
+            if (keys.w || keys.up) mz -= 1;
+            if (keys.s || keys.down) mz += 1;
+            if (keys.a || keys.left) mx -= 1;
+            if (keys.d || keys.right) mx += 1;
+            if (pointerActive) {
+              mx += pointerDirX;
+              mz += pointerDirZ;
+            }
+          }
+          const len = Math.hypot(mx, mz);
+          if (len > 0.01) {
+            const speed = 13.5;
+            playerX = Math.max(-ARENA_HALF + 2, Math.min(ARENA_HALF - 2, playerX + (mx / len) * speed * dt));
+            playerZ = Math.max(-ARENA_HALF + 2, Math.min(ARENA_HALF - 2, playerZ + (mz / len) * speed * dt));
+          }
+
+          playerGroup.position.set(playerX, 0, playerZ);
+          heroCore.rotation.y += dt * 2.2;
+          bladeAngle += dt * 4.4;
+          for (let i = 0; i < BLADE_COUNT; i++) {
+            const a = bladeAngle + (i * Math.PI * 2) / BLADE_COUNT;
+            blades[i].position.x = Math.cos(a) * BLADE_RADIUS;
+            blades[i].position.z = Math.sin(a) * BLADE_RADIUS;
+            blades[i].rotation.y = -a;
+          }
+
+          // Smooth camera follow
+          camera.position.x += (playerX - camera.position.x) * Math.min(1, dt * 6);
+          camera.position.z += (playerZ + 28 - camera.position.z) * Math.min(1, dt * 6);
+          camera.lookAt(playerX * 0.85, 0, playerZ * 0.85);
+        }
+
+        function animate(now) {
+          requestAnimationFrame(animate);
+          const rawDt = (now - lastTime) / 1000;
+          lastTime = now;
+          const dt = Math.min(0.05, Math.max(0.001, rawDt));
+          simTime += dt;
+
+          updatePlayer(dt);
+
+          const t0 = performance.now();
+          if (mode === 'ecs') {
+            ecsStep(dt);
+          } else {
+            oopStep(dt);
+          }
+          const logicMs = performance.now() - t0;
+          smoothLogicMs = smoothLogicMs * 0.85 + logicMs * 0.15;
+
+          renderer.render(scene, camera);
+
+          fpsFrames++;
+          fpsAccum += rawDt;
+          if (fpsAccum >= 0.25) {
+            displayFps = Math.round(fpsFrames / fpsAccum);
+            fpsFrames = 0;
+            fpsAccum = 0;
+
+            mFps.textContent = String(displayFps);
+            mFps.className = 'metric-value ' + (displayFps >= 52 ? 'val-good' : displayFps >= 30 ? 'val-warn' : 'val-bad');
+
+            mMs.textContent = smoothLogicMs.toFixed(1) + ' ms';
+            mMs.className = 'metric-value ' + (smoothLogicMs <= 4 ? 'val-good' : smoothLogicMs <= 12 ? 'val-warn' : 'val-bad');
+
+            const draws = renderer.info.render.calls;
+            mDraws.textContent = String(draws);
+            mDraws.className = 'metric-value ' + (draws <= 30 ? 'val-good' : draws <= 400 ? 'val-warn' : 'val-bad');
+
+            mChecks.textContent = checksThisFrame >= 10000 ? (checksThisFrame / 1000).toFixed(0) + 'k' : String(checksThisFrame);
+            mChecks.className = 'metric-value ' + (checksThisFrame <= 35000 ? 'val-info' : 'val-bad');
+
+            const totalEntities = mode === 'ecs' ? eCount + bCount + gCount : oopEnemies.length + oopBullets.length + oopGems.length;
+            mCount.textContent = String(totalEntities);
+          }
+        }
+
+        window.addEventListener('resize', () => {
+          camera.aspect = window.innerWidth / window.innerHeight;
+          camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        requestAnimationFrame(animate);
+      }
+    </script>
+  </body>
+</html>
