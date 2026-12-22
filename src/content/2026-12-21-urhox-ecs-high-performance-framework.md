@@ -1,8 +1,10 @@
-# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.2.0）
+# UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0）
 
-> 开源项目介绍：一套专门针对 **UrhoX 引擎（Lua 5.4）** 和 **TapTap 制造** 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data-Oriented）结构，核心只有 7 个纯 Lua 文件，既可以直接 `require` 进项目，也可以作为 Skill 装给 AI 编程工具使用。
+> 开源项目介绍：一套专门针对 **UrhoX 引擎（Lua 5.4）** 和 **TapTap 制造** 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data-Oriented）结构，核心只有 8 个纯 Lua 文件，既可以直接 `require` 进项目，也可以作为 Skill 装给 AI 编程工具使用。
 
-仓库地址：https://github.com/MsXiaoTian-Gamer/urhox-ecs-framework
+- GitHub 仓库：https://github.com/MsXiaoTian-Gamer/urhox-ecs-framework
+- 最新 Release（离线 ZIP）：https://github.com/MsXiaoTian-Gamer/urhox-ecs-framework/releases/tag/v1.3.0
+- TapTap 制造 SkillHub：https://maker.taptap.cn/skills/@msxiaotian/urhox-ecs-framework
 
 ## 一、为什么写这套 ECS 框架
 
@@ -25,9 +27,10 @@
 | --- | --- | --- |
 | 64-bit 分代 Entity ID | 实体标识与防悬空 | 用 `(gen << 24) \| idx` 打包成一个整数，实体本身不占 Table 内存；读写、删除与节点绑定全链路校验分代 ID |
 | SoA + SparseSet 双存储 | 组件数据管理 | 坐标、速度、血量等高频数值走 SoA 连续平行数组；AI 状态、标签等低频复杂数据走 SparseSet（`dense` + `data` + `sparse`） |
-| 64-bit 空间哈希 | 邻域与碰撞查询 | 位打包整数格键，零字符串拼接；帧间复用桶数组，支持 `shrink()` 与 `stats()` |
-| 固定步长 + 双缓冲销毁 | 系统调度与生命周期 | 固定 `input → fixed_update → collision → cleanup → render_sync` 五阶段；`World:step()` 末尾自动 Ping-Pong 双缓冲 `flush()` |
+| 64-bit 空间哈希 | 邻域、碰撞与自动索敌 | 位打包整数格键，零字符串拼接；支持 `queryCircleExact()`、`queryNearest()` 自动索敌、`shrink()` 与 `stats()` |
+| 固定步长 + 双缓冲销毁 | 系统调度与生命周期 | 固定 `input → fixed_update → collision → cleanup → render_sync` 五阶段；`World:step()` 末尾自动 Ping-Pong 双缓冲 `flush()`，并提供 `layerMatch` / `hasAll` / `getStoreCount` / `clearStore` |
 | 零 GC 帧内事件缓冲 | 命中/伤害/音效通知 | `events.lua` 用平行数组存单帧事件（最多 4 个标量载荷），替代闭包回调和临时事件表 |
+| 零 GC 定时器 / DOT | 冷却、波次与持续伤害 | `timers.lua`（v1.3.0 新增）用 SoA 并行数组管理单次/有限/无限重复定时器，绑定 `World` 自动剔除死实体，到期事件直推 `ECS.Events` |
 | 2D / 3D 渲染桥接 | UrhoX 渲染解耦 | `Bridge2D` 支持 NanoVG 单路径批绘制（`NanoVGRender` 生命周期）与 `StaticSprite2D` 节点池；`Bridge3D` 支持 `LOCAL` 节点池（`SetDeepEnabled` / `ResetDeepEnabled`） |
 
 一个小细节：`clearEntities()` 重开对局时会保留并递增 `generations`，这样上一局残留的旧 Entity ID 不会误伤到新一局刚生成的实体。
@@ -85,10 +88,12 @@ world:addSystem("fixed_update", function(w, dt)
     local px, py = pos.x, pos.y
     local vx, vy = vel.vx, vel.vy
     local pSparse = pos.sparse
+    local pDense = pos.dense
 
     for i = 1, vel.count do
-        local pi = pSparse[ids[i] & 0xFFFFFF]
-        if pi then
+        local id = ids[i]
+        local pi = pSparse[id & 0xFFFFFF]
+        if pi and pDense[pi] == id then
             px[pi] = px[pi] + vx[i] * dt
             py[pi] = py[pi] + vy[i] * dt
         end
@@ -102,16 +107,17 @@ end, 10)
 skills/urhox-ecs-framework/
 ├─ SKILL.md                  # Agent Skill 主指令与编码红线
 ├─ assets/ecs/
-│  ├─ init.lua               # 统一导出入口
-│  ├─ world.lua              # Entity 生命周期、SoA/SparseSet 存储、固定步长与五阶段调度
-│  ├─ spatial_hash.lua       # 64-bit 位打包零 GC 空间哈希（支持 shrink / stats）
+│  ├─ init.lua               # 统一导出入口（v1.3.0）
+│  ├─ world.lua              # Entity 生命周期、SoA/SparseSet 存储、层过滤与固定步长调度
+│  ├─ spatial_hash.lua       # 64-bit 位打包零 GC 空间哈希（queryCircleExact / queryNearest / shrink / stats）
 │  ├─ events.lua             # 零 GC 帧内事件缓冲（SoA 平行数组）
+│  ├─ timers.lua             # 零 GC 定时器 / 冷却 / DOT 调度器（v1.3.0 新增）
 │  ├─ pool.lua               # 通用对象池
 │  ├─ bridge_2d.lua          # NanoVG 单路径合批绘制 + StaticSprite2D LOCAL 节点池
 │  └─ bridge_3d.lua          # 按 prefab 分桶的 3D LOCAL 节点池与批量变换同步
 ├─ references/               # 架构指南、性能清单与迁移参考
 └─ scripts/
-   ├─ test_ecs.lua           # 自动化自检套件
+   ├─ test_ecs.lua           # 自动化自检套件（10 组核心断言）
    └─ benchmark.lua          # 5,000 实体基准测试
 examples/
 └─ survivors_2d_demo.lua     # 完整 2D 肉鸽割草对比示例
@@ -121,9 +127,10 @@ examples/
 
 | 文件 | 职责 |
 | --- | --- |
-| `world.lua` | 负责实体生成/延迟销毁、SoA（最多 8 字段）与 SparseSet 组件读写、系统增删与固定步长推进 |
-| `spatial_hash.lua` | 按 `cellSize` 切分二维网格，提供半径查询和桶复用，避免 O(N²) 全量遍历 |
+| `world.lua` | 负责实体生成/延迟销毁、SoA（最多 8 字段）与 SparseSet 组件读写、`layerMatch` / `hasAll` / `getStoreCount` / `clearStore`、系统增删与固定步长推进 |
+| `spatial_hash.lua` | 按 `cellSize` 切分二维网格，提供半径/AABB 查询、`queryCircleExact()` 精确圆过滤、`queryNearest()` 自动索敌与桶复用 |
 | `events.lua` | 承载单帧内的命中、飘字、音效与特效事件，`push()` / `clear()` 全程零表分配 |
+| `timers.lua` | 零 GC 定时器/冷却/DOT 调度器（SoA 布局），自动清理死实体并将到期事件推入 `ECS.Events` |
 | `pool.lua` | 复用的轻量对象池，处理非 ECS 层的临时对象复用 |
 | `bridge_2d.lua` / `bridge_3d.lua` | 连接 ECS 逻辑与 UrhoX 场景渲染，支持 `bindWorld(world)` 自动归还、`releaseAll()` 一键回收、`acquireNode()` 分代存活校验与 `SetDeepEnabled(false)` / `ResetDeepEnabled()` 子树池化 |
 
@@ -141,7 +148,7 @@ examples/
 
 ## 六、自检测试与后续可以怎么玩
 
-仓库自带了覆盖核心场景的自动化自检脚本和 5,000 实体基准测试，改完代码可以直接在本地跑一遍验证：
+仓库自带了覆盖核心场景的自动化自检脚本（v1.3.0 扩展至 **10 组**断言，覆盖分代校验、链式 `flush()`、空间哈希精确圆与最近邻索敌、零 GC 定时器与 `World` 辅助工具）和 5,000 实体基准测试，改完代码可以直接在本地跑一遍验证：
 
 ```bash
 lua5.4 skills/urhox-ecs-framework/scripts/test_ecs.lua

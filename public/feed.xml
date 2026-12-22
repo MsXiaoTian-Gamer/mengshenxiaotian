@@ -7,11 +7,11 @@
 <language>zh-CN</language>
 <atom:link href="https://msxiaotian.top/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
-    <title>UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.2.0）</title>
+    <title>UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0）</title>
     <link>https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</link>
     <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</guid>
     <pubDate>Sun, 20 Dec 2026 16:00:00 GMT</pubDate>
-    <description>UrhoX ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.2.0） 开源项目介绍：一套专门针对 UrhoX 引擎（Lua 5.4） 和 TapTap 制造 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data Oriented）结构，核心只有 7 个纯 Lua 文件，既可以直接 require 进项目，也可以作为 Skill 装给 AI 编程工具使用。 仓库地址：https://github.com/MsXiaoTian Gamer/urhox ecs framework 一、为什么写这套 E…</description>
+    <description>UrhoX ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0） 开源项目介绍：一套专门针对 UrhoX 引擎（Lua 5.4） 和 TapTap 制造 的零依赖高性能 ECS 框架与 AI Agent Skill。把割草、弹幕、肉鸽类游戏里的高频逻辑从面向对象拆成数据导向（Data Oriented）结构，核心只有 8 个纯 Lua 文件，既可以直接 require 进项目，也可以作为 Skill 装给 AI 编程工具使用。 GitHub 仓库：https://github.com/MsXiaoTian Gamer/urhox ecs framework 最新 Re…</description>
   </item>
   <item>
     <title>《百万粉主播》大版本更新：星途企划开启！</title>
