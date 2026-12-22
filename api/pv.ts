@@ -14,6 +14,8 @@ const KEY_SITE = 'pv:site'
 const KEY_ARTICLES = 'pv:articles'
 
 const KNOWN_SLUGS = new Set([
+  '2026-12-21-urhox-ecs-high-performance-framework',
+  '2026-10-19-million-fans-streamer-star-plan-update',
   '2026-10-16-百万粉主播-TapMaker-首作上线',
   '2026-09-22-wuhan-weipai-phone-interview',
   '2026-09-11-PathFinding-Unity-网格寻路算法可视化',

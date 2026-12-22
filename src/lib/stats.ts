@@ -79,16 +79,22 @@ export async function reportArticleView(slug: string): Promise<void> {
   const flag = PV_DAY_PREFIX + slug
   try {
     if (localStorage.getItem(flag) === day) return
-    localStorage.setItem(flag, day)
   } catch (e) {
     /* ignore */
   }
   try {
-    await fetch(API, {
+    const res = await fetch(API, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ kind: 'article', slug }),
     })
+    if (res.ok) {
+      try {
+        localStorage.setItem(flag, day)
+      } catch (e) {
+        /* ignore */
+      }
+    }
   } catch (e) {
     /* ignore */
   }
