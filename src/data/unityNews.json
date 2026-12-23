@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T07:19:03.300596+00:00",
+  "updatedAt": "2026-12-23T06:53:49.566040+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,20 @@
     }
   ],
   "items": [
+    {
+      "title": "What is a roguelike game?",
+      "url": "https://unity.com/blog/what-is-a-roguelike-game",
+      "publishedAt": "2026-12-22T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
+    {
+      "title": "How Boyoung turned a childhood memory into a game with Unity Spark",
+      "url": "https://unity.com/blog/boyoung-movie-tribute-game-unity-spark",
+      "publishedAt": "2026-12-21T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "How Elm Park Labs used AI to put experts in charge of VR training",
       "url": "https://unity.com/blog/elm-park-labs-vr-training",
@@ -2110,20 +2124,6 @@
       "title": "Your AI agent can now create 3D models from one image (open source, runs locally)",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xpsg4z/your_ai_agent_can_now_create_3d_models_from_one/",
       "publishedAt": "2026-11-07T00:14:01+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Toppings that stick to the ceiling",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xprzpe/toppings_that_stick_to_the_ceiling/",
-      "publishedAt": "2026-11-06T23:53:58+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Would this type of nudity affect the age rating of my game on Steam?",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xprjua/would_this_type_of_nudity_affect_the_age_rating/",
-      "publishedAt": "2026-11-06T23:32:29+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
