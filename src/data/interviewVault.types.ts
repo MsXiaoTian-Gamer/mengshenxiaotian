@@ -27,8 +27,11 @@ export const VAULT_CATEGORIES = [
   '表达与口误',
   'Unity 3C / 镜头',
   '架构 / 设计模式',
+  '性能优化 / UGUI',
+  '渲染与物理',
   '异步 / UniTask',
   '算法 / 寻路',
-  '性能优化 / UGUI',
   'C# 基础',
+  'C++ 与计算机基础',
+  '网络基础',
 ] as const
