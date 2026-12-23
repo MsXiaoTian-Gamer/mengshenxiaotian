@@ -21,6 +21,7 @@ const ProjectsPage = lazy(() => import('../pages/ProjectsPage'))
 const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage'))
 const WorkbenchPage = lazy(() => import('../pages/WorkbenchPage'))
 const UnityRoadmapPage = lazy(() => import('../pages/UnityRoadmapPage'))
+const InterviewVaultPage = lazy(() => import('../pages/InterviewVaultPage'))
 
 /** 主导航精简聚焦 5 大核心板块，其余深层页面保留可访问路由 */
 export const appRoutes: AppRoute[] = [
@@ -38,6 +39,7 @@ export const appRoutes: AppRoute[] = [
   { path: '/play', element: <PlayPage /> },
   { path: '/play/pong', element: <PongPage /> },
   { path: '/stats', element: <StatsPage /> },
+  { path: '/interview-vault', element: <InterviewVaultPage /> },
   { path: '*', element: <NotFoundPage /> },
 ]
 
