@@ -65,13 +65,14 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     name: '《晴雨海湾物语》',
     engine: 'TapTap Maker (UrhoX Lua 5.4)',
     status: 'polishing',
-    version: 'v2.0.0',
-    tags: ['海岛度假村', '模拟经营', '横屏', '多岛开荒', '云端串门', '动态天气'],
+    version: 'v4.0.0',
+    tags: ['海岛度假村', '模拟经营', '萌宠奇遇', '横屏', '多岛开荒', '云端串门', '激励福利'],
     localPath: '/Users/a1234/TapTapMakerProjects/city-skylines-2d',
     previewUrl: 'https://maker.taptap.cn/app/b0298172-96c1-4137-b6da-c36b25fd7e01?localDev=1',
-    coverImage: '/games/city-skylines-2d/v2_resort_showcase.png',
+    coverImage: '/games/city-skylines-2d/v4_resort_showcase.png',
     screenshots: [
-      { url: '/games/city-skylines-2d/v2_resort_showcase.png', caption: '《晴雨海湾物语》v2.0.0 纯海岛度假村实景美术总览（热带林海 + 2.5D 度假建筑 + 双帆游艇 + 无缝水彩海浪）' },
+      { url: '/games/city-skylines-2d/v4_resort_showcase.png', caption: '《晴雨海湾物语》v4.0.0 萌宠奇遇与阳光福利版主宣传图（Nano Banana 重绘）' },
+      { url: '/games/city-skylines-2d/v2_resort_showcase.png', caption: '《晴雨海湾物语》v2.0.0 纯海岛度假村实景美术总览' },
       { url: '/games/city-skylines-2d/cover_horizontal_16x9.jpg', caption: '《晴雨海湾物语》横版主封面（16:9）' },
       { url: '/games/city-skylines-2d/screenshot_1_daytime_bay.jpg', caption: '早期 v1.0.6 版本留档 · 白昼海湾全景' },
       { url: '/games/city-skylines-2d/screenshot_2_sunset_godrays.jpg', caption: '早期 v1.0.6 版本留档 · 黄昏光影与水面波光' },
@@ -130,6 +131,18 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       },
     ],
     changelog: [
+      {
+        version: 'v4.0.0',
+        date: '2026-12-24',
+        commit: '5348a7c',
+        note: '萌宠奇遇与阳光福利版：新增 4 只海陆萌宠（豆包/团子/慢漫/星澜）与双倍欢欣喂食互动；新增 VIP 美食家/旅行大V品鉴、浅海发光漂流瓶与雨后双彩虹奇景；上线「海湾阳光福利社」6 大自愿激励视频广告位；使用 Nano Banana 重绘全新商店宣传主图并延展 16:9 / 3:4 封面。',
+      },
+      {
+        version: 'v3.0.0',
+        date: '2026-12-24',
+        commit: '19e42a5',
+        note: '群岛庆典与海风心愿版：新增第 4 座海岛「翡翠温泉岛」、贝壳星砂路、10 座新建筑与 6 件零维护装饰（27 种设施）、7 星级体系、春夏秋冬四季轮转、花火大会/许愿灯节 2 大盛典、建筑 3 套皮肤换装、8 位 Q 版游客图鉴与对话气泡、游客心愿/每日任务/7 日签到、开场主菜单与 5 步新手向导；修复沙箱存读档、花火音效与 9 宫格按钮文字留白。',
+      },
       {
         version: 'v2.0.0',
         date: '2026-12-24',
