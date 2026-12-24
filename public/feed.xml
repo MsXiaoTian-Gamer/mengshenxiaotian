@@ -7,6 +7,13 @@
 <language>zh-CN</language>
 <atom:link href="https://msxiaotian.top/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>《晴雨海湾物语》v2.0.0 大版本重构：从城市建造到治愈海岛度假村</title>
+    <link>https://msxiaotian.top/post/2026-12-24-sunny-rainy-bay-resort-v2</link>
+    <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-24-sunny-rainy-bay-resort-v2</guid>
+    <pubDate>Wed, 23 Dec 2026 16:00:00 GMT</pubDate>
+    <description>《晴雨海湾物语》v2.0.0 大版本重构：从城市建造到治愈海岛度假村 开发日志与版本更新：在收到 TapTap 审核关于题材与美术表现的反馈后，我们没有做表面换皮，而是彻底把《晴雨海湾物语》从 2D 城市建造重构为一款 纯正的治愈系海岛度假村经营游戏 ——全新手绘美术、真正的 1:1 九宫格木纹 UI、三岛群岛开荒、TapTap 云端异步串门与平衡的经济升级循环全部落地。 《晴雨海湾物语》v2.0.0 纯海岛度假村美术总览 /games/city skylines 2d/v2 resort showcase.png 一、为什么做一次彻底的 v2.0.0 转型 此前 v1.0.6 虽然已经把文案…</description>
+  </item>
+  <item>
     <title>UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0）</title>
     <link>https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</link>
     <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-21-urhox-ecs-high-performance-framework</guid>

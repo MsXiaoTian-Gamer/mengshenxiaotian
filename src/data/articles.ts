@@ -19,6 +19,7 @@ export interface ArticleMeta {
 }
 
 export const ARTICLES: ArticleMeta[] = [
+  { title: "《晴雨海湾物语》v2.0.0 大版本重构：从城市建造到治愈海岛度假村", date: "2026-12-24", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "独立游戏", "更新"], kind: "release", path: "2026-12-24-sunny-rainy-bay-resort-v2.md", slug: "2026-12-24-sunny-rainy-bay-resort-v2" },
   { title: "UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0）", date: "2026-12-21", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "ECS", "性能优化"], kind: "post", path: "2026-12-21-urhox-ecs-high-performance-framework.md", slug: "2026-12-21-urhox-ecs-high-performance-framework", downloads: [{ name: "urhox-ecs-framework v1.3.0 Release 离线包", url: "https://github.com/MsXiaoTian-Gamer/urhox-ecs-framework/releases/tag/v1.3.0", desc: "UrhoX（Lua 5.4）零依赖高性能 ECS 框架与 Agent Skill（新增 queryNearest 自动索敌 / queryCircleExact / 零 GC Timers / World 层级工具，全链路分代校验）" }, { name: "TapTap 制造 SkillHub 主页", url: "https://maker.taptap.cn/skills/@msxiaotian/urhox-ecs-framework", desc: "在 TapTap 制造 SkillHub 一键安装 UrhoX ECS Skill" }] },
   { title: "《百万粉主播》大版本更新：星途企划开启！", date: "2026-10-19", tags: ["TapTap", "TapMaker", "GameDev", "独立游戏", "更新"], kind: "release", path: "2026-10-19-million-fans-streamer-star-plan-update.md", slug: "2026-10-19-million-fans-streamer-star-plan-update" },
   { title: "《百万粉主播》上线啦！我的第一次 TapMaker 制作之旅", date: "2026-10-16", tags: ["TapTap", "TapMaker", "GameDev", "独立游戏"], kind: "post", path: "2026-10-16-百万粉主播-TapMaker-首作上线.md", slug: "2026-10-16-百万粉主播-TapMaker-首作上线" },
