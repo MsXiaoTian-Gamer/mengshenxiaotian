@@ -7,6 +7,13 @@
 <language>zh-CN</language>
 <atom:link href="https://msxiaotian.top/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
+    <title>《晴雨海湾物语》v5.0.0：全员水彩动画大升级与 MVC / 对象池 / 策略模式性能优化</title>
+    <link>https://msxiaotian.top/post/2026-12-25-sunny-rainy-bay-resort-v5-mvc-optimization</link>
+    <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-25-sunny-rainy-bay-resort-v5-mvc-optimization</guid>
+    <pubDate>Thu, 24 Dec 2026 16:00:00 GMT</pubDate>
+    <description>《晴雨海湾物语》v5.0.0：全员水彩动画大升级与 MVC / 对象池 / 策略模式性能优化 开发日志与架构复盘：在 v4.0.0 上线萌宠奇遇、VIP 品鉴与阳光福利后，我们利用一整轮集中迭代完成了 v5.0.0（全员水彩手绘美术收官 + 核心架构性能重构版） ——一方面将全游戏 14 个角色（56 帧动画）与全部 24 座建筑、地标、装饰、游艇统一升级为吉卜力暖水彩手绘风格并彻底清除了 108 个旧城建遗留文件；另一方面在 UrhoX Lua 5.4 中系统性地落地了 MVC 分层、预热对象池（ObjectPool）、策略模式（Strategy）与事件总线（EventBus） ，消除了渲染…</description>
+  </item>
+  <item>
     <title>《晴雨海湾物语》v3.0 ~ v4.0 更新：萌宠奇遇、四季盛典与阳光福利</title>
     <link>https://msxiaotian.top/post/2026-12-24-sunny-rainy-bay-resort-v4</link>
     <guid isPermaLink="true">https://msxiaotian.top/post/2026-12-24-sunny-rainy-bay-resort-v4</guid>

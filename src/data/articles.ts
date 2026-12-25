@@ -19,6 +19,7 @@ export interface ArticleMeta {
 }
 
 export const ARTICLES: ArticleMeta[] = [
+  { title: "《晴雨海湾物语》v5.0.0：全员水彩动画大升级与 MVC / 对象池 / 策略模式性能优化", date: "2026-12-25", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "性能优化", "独立游戏", "更新"], kind: "release", path: "2026-12-25-sunny-rainy-bay-resort-v5-mvc-optimization.md", slug: "2026-12-25-sunny-rainy-bay-resort-v5-mvc-optimization" },
   { title: "《晴雨海湾物语》v3.0 ~ v4.0 更新：萌宠奇遇、四季盛典与阳光福利", date: "2026-12-24", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "独立游戏", "更新"], kind: "release", path: "2026-12-24-sunny-rainy-bay-resort-v4.md", slug: "2026-12-24-sunny-rainy-bay-resort-v4" },
   { title: "《晴雨海湾物语》v2.0.0 大版本重构：从城市建造到治愈海岛度假村", date: "2026-12-24", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "独立游戏", "更新"], kind: "release", path: "2026-12-24-sunny-rainy-bay-resort-v2.md", slug: "2026-12-24-sunny-rainy-bay-resort-v2" },
   { title: "UrhoX-ECS：面向 TapTap 制造的高性能 Lua ECS 框架（v1.3.0）", date: "2026-12-21", tags: ["TapTap", "TapMaker", "UrhoX", "Lua", "ECS", "性能优化"], kind: "post", path: "2026-12-21-urhox-ecs-high-performance-framework.md", slug: "2026-12-21-urhox-ecs-high-performance-framework", downloads: [{ name: "urhox-ecs-framework v1.3.0 Release 离线包", url: "https://github.com/MsXiaoTian-Gamer/urhox-ecs-framework/releases/tag/v1.3.0", desc: "UrhoX（Lua 5.4）零依赖高性能 ECS 框架与 Agent Skill（新增 queryNearest 自动索敌 / queryCircleExact / 零 GC Timers / World 层级工具，全链路分代校验）" }, { name: "TapTap 制造 SkillHub 主页", url: "https://maker.taptap.cn/skills/@msxiaotian/urhox-ecs-framework", desc: "在 TapTap 制造 SkillHub 一键安装 UrhoX ECS Skill" }] },

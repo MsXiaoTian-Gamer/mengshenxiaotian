@@ -14,6 +14,7 @@ const KEY_SITE = 'pv:site'
 const KEY_ARTICLES = 'pv:articles'
 
 const KNOWN_SLUGS = new Set([
+  '2026-12-25-sunny-rainy-bay-resort-v5-mvc-optimization',
   '2026-12-24-sunny-rainy-bay-resort-v4',
   '2026-12-24-sunny-rainy-bay-resort-v2',
   '2026-12-21-urhox-ecs-high-performance-framework',
