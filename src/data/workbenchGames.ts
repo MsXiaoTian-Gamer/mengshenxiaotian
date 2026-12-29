@@ -68,7 +68,6 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     version: 'v5.0.0',
     tags: ['海岛度假村', '模拟经营', '全水彩4帧动画', 'MVC+对象池', '多岛开荒', '萌宠奇遇', '云端串门'],
     localPath: '/Users/a1234/TapTapMakerProjects/city-skylines-2d',
-    previewUrl: 'https://maker.taptap.cn/app/b0298172-96c1-4137-b6da-c36b25fd7e01?localDev=1',
     coverImage: '/games/city-skylines-2d/v4_resort_showcase.png',
     screenshots: [
       { url: '/games/city-skylines-2d/v4_resort_showcase.png', caption: '《晴雨海湾物语》v4.0.0 萌宠奇遇与阳光福利版主宣传图（Nano Banana 重绘）' },
@@ -233,7 +232,7 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
       { text: '真机验证 6 项激励视频发奖回调并提交 v5.0.0 审核上线', done: false },
     ],
     notes:
-      '【项目档案 · v5.0.0 水彩全员动画 + MVC 性能优化版】\n- TapTap Maker Project ID: b0298172-96c1-4137-b6da-c36b25fd7e01（预览地址：https://maker.taptap.cn/app/b0298172-96c1-4137-b6da-c36b25fd7e01?localDev=1）。\n- 工程现包含 22 个纯净 Lua 脚本（14,383 行）与 125 张暖水彩精灵，已彻底清理 108 个旧城建遗留文件；核心层引入 GameController / EventBus / ObjectPool / Strategies，启动即预热 5 组高频对象池且实机日志 0 警告 0 报错。\n- 下一步：真机实测激励视频广告回调，并规划海湾拍照明信片与更多季节限定奇遇。',
+      '【项目档案 · v5.0.0 水彩全员动画 + MVC 性能优化版】\n- TapTap Maker Project ID: b0298172-96c1-4137-b6da-c36b25fd7e01（尚未正式发布）。\n- 工程现包含 22 个纯净 Lua 脚本（14,383 行）与 125 张暖水彩精灵，已彻底清理 108 个旧城建遗留文件；核心层引入 GameController / EventBus / ObjectPool / Strategies，启动即预热 5 组高频对象池且实机日志 0 警告 0 报错。\n- 下一步：真机实测激励视频广告回调，并规划海湾拍照明信片与更多季节限定奇遇。',
   },
   {
     id: 'core-train-tycoon',
@@ -242,7 +241,6 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
     status: 'active',
     version: 'v22.13',
     tags: ['增量放置', '蒸汽朋克', '竖屏', '多星球折跃', '16激励广告位'],
-    previewUrl: 'https://maker.taptap.cn/app/04296251-7f44-434a-a5c5-9cf31a01a61d?localDev=1',
     coverImage: '/games/core-train/bg_depot_header.png',
     screenshots: [
       { url: '/games/core-train/bg_depot_header.png', caption: '蒸汽列车车站编组横幅' },
@@ -576,6 +574,28 @@ export const DEFAULT_WORKBENCH_GAMES: WorkbenchGame[] = [
   },
 ]
 
+export function isGameUnreleased(game: Pick<WorkbenchGame, 'status'>): boolean {
+  return game.status !== 'published'
+}
+
+export function isInternalPreviewUrl(url?: string): boolean {
+  if (!url) return false
+  return /maker\.taptap\.cn\/app\/.*[?&]localDev=1/i.test(url)
+}
+
+export function getPublicPreviewUrl(
+  game: Pick<WorkbenchGame, 'status' | 'previewUrl'>,
+): string | undefined {
+  if (isGameUnreleased(game)) return undefined
+  const url = game.previewUrl?.trim()
+  if (!url || isInternalPreviewUrl(url)) return undefined
+  return url
+}
+
+export function getUnreleasedPath(gameId: string): string {
+  return `/projects/${gameId}/unreleased`
+}
+
 export function loadWorkbenchGames(): WorkbenchGame[] {
   try {
     const raw = localStorage.getItem(WORKBENCH_STORAGE_KEY)
@@ -593,8 +613,13 @@ export function loadWorkbenchGames(): WorkbenchGame[] {
           Array.isArray(game.screenshots) &&
           game.screenshots.length > 0 &&
           !game.screenshots.every((s) => s.url.startsWith('/games/covers/'))
+        const cleanedPreviewUrl =
+          isGameUnreleased(game) && isInternalPreviewUrl(game.previewUrl)
+            ? undefined
+            : game.previewUrl
         return {
           ...game,
+          previewUrl: cleanedPreviewUrl,
           coverImage:
             !game.coverImage ||
             (isPlaceholderCover && fallback?.coverImage && !fallback.coverImage.startsWith('/games/covers/'))

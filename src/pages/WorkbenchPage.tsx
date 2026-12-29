@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
 import {
   DEFAULT_WORKBENCH_GAMES,
+  getPublicPreviewUrl,
+  getUnreleasedPath,
+  isGameUnreleased,
   loadWorkbenchGames,
   STATUS_META,
   WORKBENCH_STORAGE_KEY,
@@ -869,14 +873,31 @@ export default function WorkbenchPage() {
                 </div>
 
                 <div className="wb-meta-bar">
-                  {selectedGame.previewUrl && (
+                  {getPublicPreviewUrl(selectedGame) ? (
                     <a
                       className="wb-btn wb-btn-sm wb-btn-primary"
-                      href={selectedGame.previewUrl}
+                      href={getPublicPreviewUrl(selectedGame)}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
                       打开在线试玩 ↗
+                    </a>
+                  ) : isGameUnreleased(selectedGame) ? (
+                    <Link
+                      className="wb-btn wb-btn-sm"
+                      to={getUnreleasedPath(selectedGame.id)}
+                    >
+                      暂未发布说明 →
+                    </Link>
+                  ) : null}
+                  {editUnlocked && isGameUnreleased(selectedGame) && selectedGame.previewUrl && (
+                    <a
+                      className="wb-btn wb-btn-sm"
+                      href={selectedGame.previewUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      内部预览 ↗
                     </a>
                   )}
                   {selectedGame.localPath && (

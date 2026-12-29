@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom'
 import AmbientCanvas from '../components/AmbientCanvas'
 import { ARTICLES_SORTED } from '../data/articles'
 import { POST_MINUTES } from '../data/generated-meta'
-import { loadWorkbenchGames, STATUS_META } from '../data/workbenchGames'
+import {
+  getPublicPreviewUrl,
+  getUnreleasedPath,
+  isGameUnreleased,
+  loadWorkbenchGames,
+  STATUS_META,
+} from '../data/workbenchGames'
 import {
   handleSpotlightLeave,
   handleSpotlightMove,
@@ -168,15 +174,19 @@ export default function HomePage() {
                   <Link to={`/projects/${flagship.id}`} className="v4-btn v4-btn-primary">
                     查看项目档案 →
                   </Link>
-                  {flagship.previewUrl ? (
+                  {getPublicPreviewUrl(flagship) ? (
                     <a
-                      href={flagship.previewUrl}
+                      href={getPublicPreviewUrl(flagship)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="v4-btn v4-btn-secondary"
                     >
-                      在线预览 ↗
+                      在线试玩 ↗
                     </a>
+                  ) : isGameUnreleased(flagship) ? (
+                    <Link to={getUnreleasedPath(flagship.id)} className="v4-btn v4-btn-secondary">
+                      暂未发布 · 查看说明 →
+                    </Link>
                   ) : (
                     <Link to="/workbench" className="v4-btn v4-btn-secondary">
                       进入工作台
@@ -238,10 +248,12 @@ export default function HomePage() {
                     </div>
                     <div className="st-card-links">
                       <Link to={`/projects/${game.id}`}>作品详情 →</Link>
-                      {game.previewUrl ? (
-                        <a href={game.previewUrl} target="_blank" rel="noopener noreferrer">
+                      {getPublicPreviewUrl(game) ? (
+                        <a href={getPublicPreviewUrl(game)} target="_blank" rel="noopener noreferrer">
                           试玩 ↗
                         </a>
+                      ) : isGameUnreleased(game) ? (
+                        <Link to={getUnreleasedPath(game.id)}>暂未发布 →</Link>
                       ) : (
                         <Link to="/workbench">工作台</Link>
                       )}

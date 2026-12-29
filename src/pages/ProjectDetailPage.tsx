@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
-import { loadWorkbenchGames, STATUS_META } from '../data/workbenchGames'
+import {
+  getPublicPreviewUrl,
+  getUnreleasedPath,
+  isGameUnreleased,
+  loadWorkbenchGames,
+  STATUS_META,
+} from '../data/workbenchGames'
 
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>()
@@ -45,6 +51,8 @@ export default function ProjectDetailPage() {
 
   const st = STATUS_META[game.status]
   const screenshots = game.screenshots ?? []
+  const unreleased = isGameUnreleased(game)
+  const publicPreviewUrl = getPublicPreviewUrl(game)
 
   return (
     <main className="v4-detail-page" id="mainContent">
@@ -92,21 +100,34 @@ export default function ProjectDetailPage() {
         </div>
 
         <div className="v4-detail-actions">
-          {game.previewUrl && (
+          {publicPreviewUrl ? (
             <a
-              href={game.previewUrl}
+              href={publicPreviewUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="v4-btn v4-btn-primary"
             >
               立即体验 / 试玩 ↗
             </a>
-          )}
+          ) : unreleased ? (
+            <Link to={getUnreleasedPath(game.id)} className="v4-btn v4-btn-primary">
+              暂未发布 · 查看说明 →
+            </Link>
+          ) : null}
           <Link to="/workbench" className="v4-btn v4-btn-secondary">
             🧰 在数据工作台中查看
           </Link>
         </div>
       </header>
+
+      {unreleased && (
+        <div className="v4-unreleased-notice" role="status">
+          <span>
+            <strong>尚未正式发布</strong>：该作品目前处于「{st.label}」阶段，暂未开放公开试玩链接。
+          </span>
+          <Link to={getUnreleasedPath(game.id)}>查看未发布说明页 →</Link>
+        </div>
+      )}
 
       {screenshots.length > 0 && (
         <section className="v4-detail-section" aria-labelledby="detail-gallery-title">

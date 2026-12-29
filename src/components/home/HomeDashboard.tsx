@@ -3,7 +3,14 @@ import { Link } from 'react-router-dom'
 import { ARTICLES, ARTICLES_SORTED, type ArticleMeta } from '../../data/articles'
 import { POST_MINUTES } from '../../data/generated-meta'
 import { TAPTAP_PROFILE_URL } from '../../data/links'
-import { DEFAULT_WORKBENCH_GAMES, loadWorkbenchGames, STATUS_META } from '../../data/workbenchGames'
+import {
+  DEFAULT_WORKBENCH_GAMES,
+  getPublicPreviewUrl,
+  getUnreleasedPath,
+  isGameUnreleased,
+  loadWorkbenchGames,
+  STATUS_META,
+} from '../../data/workbenchGames'
 import { getArticleExcerpt } from '../../lib/articleExcerpt'
 import { getTagColors } from '../../lib/blog'
 import type { RemoteStats } from '../../lib/stats'
@@ -138,16 +145,20 @@ function HeroSpotlight() {
           <Link to={`/projects/${current.id}`} className="v5-mini-btn is-primary">
             作品详情 →
           </Link>
-          {current.previewUrl && (
+          {getPublicPreviewUrl(current) ? (
             <a
-              href={current.previewUrl}
+              href={getPublicPreviewUrl(current)}
               target="_blank"
               rel="noopener noreferrer"
               className="v5-mini-btn"
             >
               试玩 ↗
             </a>
-          )}
+          ) : isGameUnreleased(current) ? (
+            <Link to={getUnreleasedPath(current.id)} className="v5-mini-btn">
+              暂未发布 →
+            </Link>
+          ) : null}
         </div>
         <span className="v4-bento-link" style={{ fontSize: 12 }}>
           {activeIdx + 1} / {spotlightGames.length}

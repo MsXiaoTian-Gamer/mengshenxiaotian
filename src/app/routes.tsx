@@ -19,6 +19,7 @@ const StatsPage = lazy(() => import('../pages/StatsPage'))
 const NotFoundPage = lazy(() => import('../pages/NotFoundPage'))
 const ProjectsPage = lazy(() => import('../pages/ProjectsPage'))
 const ProjectDetailPage = lazy(() => import('../pages/ProjectDetailPage'))
+const GameUnreleasedPage = lazy(() => import('../pages/GameUnreleasedPage'))
 const WorkbenchPage = lazy(() => import('../pages/WorkbenchPage'))
 const UnityRoadmapPage = lazy(() => import('../pages/UnityRoadmapPage'))
 const InterviewVaultPage = lazy(() => import('../pages/InterviewVaultPage'))
@@ -28,6 +29,7 @@ export const appRoutes: AppRoute[] = [
   { path: '/', element: <HomePage /> },
   { path: '/projects', element: <ProjectsPage />, navLabel: '作品' },
   { path: '/projects/:id', element: <ProjectDetailPage /> },
+  { path: '/projects/:id/unreleased', element: <GameUnreleasedPage /> },
   { path: '/archive', element: <ArchivePage />, navLabel: '文章' },
   { path: '/unity-roadmap', element: <UnityRoadmapPage />, navLabel: 'Unity 路线图' },
   { path: '/workbench', element: <WorkbenchPage />, navLabel: '工作台' },

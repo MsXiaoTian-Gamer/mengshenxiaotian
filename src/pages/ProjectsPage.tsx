@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { setPageMeta } from '../lib/seo'
 import {
+  getPublicPreviewUrl,
+  getUnreleasedPath,
+  isGameUnreleased,
   loadWorkbenchGames,
   STATUS_META,
   type GameStatus,
@@ -175,10 +178,12 @@ export default function ProjectsPage() {
                 )}
                 <div className="project-card-actions">
                   <Link to={`/projects/${game.id}`}>作品详情 →</Link>
-                  {game.previewUrl ? (
-                    <a href={game.previewUrl} target="_blank" rel="noopener noreferrer">
-                      在线预览 ↗
+                  {getPublicPreviewUrl(game) ? (
+                    <a href={getPublicPreviewUrl(game)} target="_blank" rel="noopener noreferrer">
+                      立即试玩 ↗
                     </a>
+                  ) : isGameUnreleased(game) ? (
+                    <Link to={getUnreleasedPath(game.id)}>暂未发布 →</Link>
                   ) : (
                     <Link to="/workbench">工作台数据 →</Link>
                   )}
