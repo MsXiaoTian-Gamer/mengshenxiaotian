@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T07:38:08.033748+00:00",
+  "updatedAt": "2026-12-31T07:42:42.634531+00:00",
   "sources": [
     {
       "name": "Unity 官方博客",
@@ -27,6 +27,13 @@
     }
   ],
   "items": [
+    {
+      "title": "50 video game ideas to start from, by genre",
+      "url": "https://unity.com/blog/50-video-game-ideas",
+      "publishedAt": "2026-12-30T00:00:00+00:00",
+      "source": "Unity 官方博客",
+      "category": "官方资讯"
+    },
     {
       "title": "How Jesse, a fiction writer, built his story as a game with Unity Spark",
       "url": "https://unity.com/blog/jesse-mourning-light-game-unity-spark",
@@ -2117,13 +2124,6 @@
       "title": "Not all sound design has to be good... Right? RIGHT?",
       "url": "https://www.reddit.com/r/Unity3D/comments/1xptwut/not_all_sound_design_has_to_be_good_right_right/",
       "publishedAt": "2026-11-07T01:24:32+00:00",
-      "source": "Reddit · Unity3D",
-      "category": "开发者分享"
-    },
-    {
-      "title": "Made a procedural animation system for my mech",
-      "url": "https://www.reddit.com/r/Unity3D/comments/1xpsuyn/made_a_procedural_animation_system_for_my_mech/",
-      "publishedAt": "2026-11-07T00:33:50+00:00",
       "source": "Reddit · Unity3D",
       "category": "开发者分享"
     }
